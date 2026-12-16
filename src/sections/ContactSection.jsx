@@ -62,7 +62,18 @@ export default function ContactSection({ id = 'contact' }) {
           ? 'Đã gửi! Mình đã nhận được tin nhắn và sẽ trả lời qua email của bạn sớm nhất.'
           : 'Sent! I have received your message and will reply to your email soon.',
       );
-    } catch {
+    } catch (error) {
+      const reason = String(error?.message ?? '');
+      console.warn('[contact] FormSubmit did not deliver the message:', reason);
+      // Until the owner clicks "Activate Form" in FormSubmit's confirmation email, every submission is refused.
+      if (/activat/i.test(reason)) {
+        setStatus(
+          vi
+            ? 'Hộp thư nhận tin nhắn đang chờ kích hoạt. Bạn có thể gửi trực tiếp tới ' + profile.email + ' trong lúc này nhé.'
+            : 'The contact inbox is waiting to be activated. Meanwhile, please email ' + profile.email + ' directly.',
+        );
+        return;
+      }
       setStatus(
         vi
           ? `Chưa gửi được. Bạn thử lại sau, hoặc gửi trực tiếp tới ${profile.email} nhé.`
