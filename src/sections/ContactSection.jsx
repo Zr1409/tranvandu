@@ -54,8 +54,8 @@ export default function ContactSection({ id = 'contact' }) {
       form.reset();
       setStatus(
         vi
-          ? 'Đã gửi! Mình đã nhận được tin nhắn và sẽ trả lời qua email của bạn sớm nhất.'
-          : 'Sent! I have received your message and will reply to your email soon.',
+          ? 'Cảm ơn bạn đã gửi lời nhắn! Mình sẽ đọc kỹ và phản hồi qua email của bạn trong thời gian sớm nhất nhé.'
+          : 'Thank you for reaching out! I’ll read your message carefully and get back to you by email as soon as I can.',
       );
     } catch (error) {
       console.warn('[contact] message not sent:', error?.message ?? error);
@@ -166,12 +166,6 @@ export default function ContactSection({ id = 'contact' }) {
             <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <div className="portfolio-contact__send">
-            <p>
-              {t({
-                vi: 'Tin nhắn được gửi thẳng tới email của mình, hoặc nhắn Zalo (tự sao chép nội dung).',
-                en: 'Your message goes straight to my inbox, or chat on Zalo (copies your message).',
-              })}
-            </p>
             <div className="portfolio-contact__send-actions">
               <button className="btn btn-outline-navy" type="button" onClick={openZalo}>
                 {t({ vi: 'Nhắn Zalo', en: 'Chat on Zalo' })} <ButtonArrow />
