@@ -6,8 +6,7 @@ import { ButtonArrow } from '../components/ui/Icons.jsx';
 
 /**
  * Contact: details on the left, a small form on the right.
- * The form does not post anywhere: "Send via Gmail" opens Gmail's compose window addressed to profile.email
- * with the message filled in (falls back to the mail app if the new tab is blocked),
+ * "Send message" posts the form through FormSubmit (formsubmit.co), which delivers it to profile.email.
  * "Chat on Zalo" copies the message and opens Zalo.
  */
 export default function ContactSection({ id = 'contact' }) {
@@ -16,6 +15,7 @@ export default function ContactSection({ id = 'contact' }) {
   const ref = useRef(null);
   const formRef = useRef(null);
   const [status, setStatus] = useState('');
+  const [sending, setSending] = useState(false);
   useReveal(ref);
 
   const readForm = () => {
@@ -27,30 +27,50 @@ export default function ContactSection({ id = 'contact' }) {
     };
   };
 
-  const composeEmail = (event) => {
+  const sendEmail = async (event) => {
     event.preventDefault();
     const form = formRef.current;
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
+    if (sending) return;
     const { name, email, message } = readForm();
-    const subject = `${vi ? 'Liên hệ từ' : 'Portfolio enquiry from'} ${name}`;
-    const body = `${message}\n\n${name}\n${email}`;
-    const params = new URLSearchParams({ view: 'cm', fs: '1', to: profile.email, su: subject, body });
-    // Open Gmail's compose window with the message filled in; fall back to the mail app if the tab is blocked.
-    // ('noopener' would make window.open return null, so the opener link is cut by hand instead.)
-    const tab = window.open(`https://mail.google.com/mail/?${params.toString()}`, '_blank');
-    if (tab) {
-      tab.opener = null;
-    } else {
-      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const subject = `${vi ? 'Liên hệ từ portfolio' : 'Portfolio enquiry'}: ${name}`;
+    setSending(true);
+    setStatus(vi ? 'Đang gửi…' : 'Sending…');
+    try {
+      // FormSubmit forwards the message to profile.email; the visitor's address is set as Reply-To.
+      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: subject,
+          _replyto: email,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || `HTTP ${res.status}`);
+      form.reset();
+      setStatus(
+        vi
+          ? 'Đã gửi! Mình đã nhận được tin nhắn và sẽ trả lời qua email của bạn sớm nhất.'
+          : 'Sent! I have received your message and will reply to your email soon.',
+      );
+    } catch {
+      setStatus(
+        vi
+          ? `Chưa gửi được. Bạn thử lại sau, hoặc gửi trực tiếp tới ${profile.email} nhé.`
+          : `Could not send right now. Please try again later or email ${profile.email} directly.`,
+      );
+    } finally {
+      setSending(false);
     }
-    setStatus(
-      vi
-        ? `Đã mở Gmail với thư soạn sẵn gửi tới ${profile.email}. Bạn kiểm tra lại rồi bấm Gửi nhé.`
-        : `Opened Gmail with your message addressed to ${profile.email}. Review it and press Send.`,
-    );
   };
 
   const openZalo = () => {
@@ -116,7 +136,7 @@ export default function ContactSection({ id = 'contact' }) {
           </div>
         </div>
 
-        <form ref={formRef} className="portfolio-contact__form portfolio-reveal" onSubmit={composeEmail} noValidate>
+        <form ref={formRef} className="portfolio-contact__form portfolio-reveal" onSubmit={sendEmail} noValidate>
           <div className="portfolio-contact__pair">
             <div className="portfolio-contact__field">
               <label htmlFor="contact-name">{t({ vi: 'Tên của bạn', en: 'Your name' })}</label>
@@ -148,16 +168,16 @@ export default function ContactSection({ id = 'contact' }) {
           <div className="portfolio-contact__send">
             <p>
               {t({
-                vi: 'Gửi qua Gmail hoặc nhắn Zalo (tự sao chép nội dung).',
-                en: 'Send via Gmail or chat on Zalo (copies your message).',
+                vi: 'Tin nhắn được gửi thẳng tới email của mình, hoặc nhắn Zalo (tự sao chép nội dung).',
+                en: 'Your message goes straight to my inbox, or chat on Zalo (copies your message).',
               })}
             </p>
             <div className="portfolio-contact__send-actions">
               <button className="btn btn-outline-navy" type="button" onClick={openZalo}>
                 {t({ vi: 'Nhắn Zalo', en: 'Chat on Zalo' })} <ButtonArrow />
               </button>
-              <button className="btn btn-navy" type="submit">
-                {t({ vi: 'Gửi qua Gmail', en: 'Send via Gmail' })} <ButtonArrow />
+              <button className="btn btn-navy" type="submit" disabled={sending} aria-busy={sending}>
+                {sending ? t({ vi: 'Đang gửi…', en: 'Sending…' }) : t({ vi: 'Gửi tin nhắn', en: 'Send message' })} <ButtonArrow />
               </button>
             </div>
           </div>
