@@ -6,7 +6,7 @@ import { ButtonArrow } from '../components/ui/Icons.jsx';
 
 /**
  * Contact: details on the left, a small form on the right.
- * "Send message" posts the form through FormSubmit (formsubmit.co), which delivers it to profile.email.
+ * "Send email" posts the form through FormSubmit (formsubmit.co), which delivers it to profile.email.
  * "Chat on Zalo" copies the message and opens Zalo.
  */
 export default function ContactSection({ id = 'contact' }) {
@@ -177,7 +177,7 @@ export default function ContactSection({ id = 'contact' }) {
                 {t({ vi: 'Nhắn Zalo', en: 'Chat on Zalo' })} <ButtonArrow />
               </button>
               <button className="btn btn-navy" type="submit" disabled={sending} aria-busy={sending}>
-                {sending ? t({ vi: 'Đang gửi…', en: 'Sending…' }) : t({ vi: 'Gửi tin nhắn', en: 'Send message' })} <ButtonArrow />
+                {sending ? t({ vi: 'Đang gửi…', en: 'Sending…' }) : t({ vi: 'Gửi mail', en: 'Send email' })} <ButtonArrow />
               </button>
             </div>
           </div>
