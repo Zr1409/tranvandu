@@ -1,0 +1,294 @@
+/* Shared Azul · Jeans · Off White · Branco Design System for Embedded Portfolio Tools */
+@import url('../vendor/fonts.googleapis.com/css2-7926f424.css');
+
+:root {
+  --azul: #0f766e;
+  --jeans: #4f9a8f;
+  --jeans-light: #bfe3da;
+  --off-white: #f1f1f1;
+  --branco: #ffffff;
+
+  --ink: #0f766e !important;
+  --accent: #0f766e !important;
+  --green: #0f766e !important;
+  --blue: #0f766e !important;
+  --purple: #0f766e !important;
+  --tint: rgba(165, 193, 215, 0.24) !important;
+  --muted: #4f9a8f !important;
+  --line: rgba(6, 67, 139, 0.14) !important;
+  --border: rgba(6, 67, 139, 0.14) !important;
+  --bg: #f1f1f1 !important;
+  --paper: #ffffff !important;
+  --surface: #ffffff !important;
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  color: #0f766e !important;
+  background: #f1f1f1 !important;
+  accent-color: #0f766e !important;
+}
+
+html,
+body {
+  background-color: #f1f1f1 !important;
+  color: #0f766e !important;
+  font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+}
+
+/* Remove duplicate inner app header (outer portfolio shell already renders the unified top bar) */
+body > header,
+body > .topbar,
+body > .shell > header,
+.shell > header,
+#app > header,
+#app > .topbar,
+#app > div > header:first-child {
+  display: none !important;
+}
+
+/* Unify typography with portfolio display headings */
+h1,
+.intro h1 {
+  font-family: 'Unbounded', 'Onest', sans-serif !important;
+  color: #0f766e !important;
+  letter-spacing: -0.02em !important;
+}
+
+h2,
+h3 {
+  color: #0f766e !important;
+}
+
+/* Tighten vertical rhythm so the workspace fills the viewport cleanly */
+main,
+.workspace {
+  padding-top: 20px !important;
+}
+
+.intro {
+  margin-bottom: 18px !important;
+  padding-top: 0 !important;
+}
+
+.intro h1 span,
+.eyebrow,
+.brandmark,
+.brand .mark,
+.drop p span {
+  color: #0f766e !important;
+}
+
+/* Harmonize cards, sidebars, panels, and borders (Branco on Off White) */
+aside,
+.settings,
+.panel,
+.card,
+.toolbar,
+.palette-tray,
+.statusbar,
+.editor-top,
+.drop,
+.upload,
+section.files,
+dialog {
+  background-color: #ffffff !important;
+  border-color: rgba(6, 67, 139, 0.14) !important;
+  color: #0f766e !important;
+}
+
+/* Chips, outputs, format badges & preview fills (Jeans Claro / Off White / Azul) */
+output,
+.tag,
+.badge,
+.pill,
+.status-badge,
+.ready-badge,
+.format-art span {
+  background-color: rgba(165, 193, 215, 0.28) !important;
+  border-color: rgba(6, 67, 139, 0.18) !important;
+  color: #0f766e !important;
+}
+
+.format-art span:last-child {
+  background-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.preview-box,
+.preview-stage,
+.qr-preview-wrap,
+.viewport {
+  background-color: #e8eef4 !important;
+  border-color: rgba(6, 67, 139, 0.12) !important;
+}
+
+/* Primary buttons & active segmented tabs (Azul + Branco) */
+button.primary,
+.btn-primary,
+.btn.primary,
+[aria-pressed='true'].active,
+.formats button.selected,
+.segmented button.active,
+.view-tabs button.active {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+button.primary:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background-color: #4f9a8f !important;
+  border-color: #4f9a8f !important;
+}
+
+button.secondary,
+.btn-secondary {
+  background-color: #ffffff !important;
+  border-color: rgba(6, 67, 139, 0.22) !important;
+  color: #0f766e !important;
+}
+
+button.secondary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+  border-color: #0f766e !important;
+  background-color: #f1f1f1 !important;
+}
+
+/* Form controls */
+input[type='text'],
+input[type='number'],
+input[type='search'],
+input[type='url'],
+select,
+textarea {
+  background-color: #f1f1f1 !important;
+  border-color: rgba(6, 67, 139, 0.2) !important;
+  color: #0f766e !important;
+  font-family: 'Onest', sans-serif !important;
+}
+
+input[type='range'] {
+  accent-color: #0f766e !important;
+}
+
+/* Pixel Art Studio: ensure full-height grid after removing inner topbar */
+body:has(> main.workspace) {
+  height: 100dvh;
+}
+body > main.workspace {
+  padding-top: 0 !important;
+  min-height: 100dvh;
+}
+
+
+/* Responsive safeguards across tablet & mobile viewports */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+img,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+@media (max-width: 820px) {
+  main,
+  .workspace {
+    padding: 16px !important;
+  }
+  .workspace,
+  .grid,
+  .layout {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  aside,
+  .settings {
+    width: 100% !important;
+    max-width: none !important;
+    border-right: 0 !important;
+    border-left: 0 !important;
+  }
+  .intro {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  input[type='text'],
+  input[type='number'],
+  input[type='search'],
+  input[type='url'],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  button.primary,
+  button.secondary {
+    min-height: 44px;
+  }
+}
+
+
+/* Mobile Split-Sticky Studio Layout for Pixel Art, Image to SVG, Palette & QR tools */
+@media (max-width: 820px) {
+  /* Hide redundant intro block inside iframe on mobile so workspace starts immediately */
+  .intro {
+    display: none !important;
+  }
+
+  /* Pixel Art Studio: pin live pixel preview at top 44dvh, scroll controls below */
+  body:has(> main.workspace > section.editor) {
+    height: 100dvh;
+    overflow: hidden !important;
+  }
+  body > main.workspace:has(> section.editor) {
+    height: 100dvh !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+  }
+  body > main.workspace > section.editor {
+    flex: 0 0 44dvh;
+    min-height: 220px;
+    max-height: 46dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-bottom: 1.5px solid rgba(6, 67, 139, 0.16);
+    box-shadow: 0 6px 18px rgba(6, 67, 139, 0.08);
+    z-index: 5;
+  }
+  body > main.workspace > section.editor .palette-tray,
+  body > main.workspace > section.editor .editor-footer {
+    display: none !important;
+  }
+  body > main.workspace > aside.settings {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 28px !important;
+  }
+
+  /* Image to SVG: pin SVG preview panel on top while controls scroll below */
+  .shell > .workspace:has(> .controls) {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 14px !important;
+  }
+  .shell > .workspace:has(> .controls) > :not(.controls) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-height: 44dvh;
+    overflow: auto;
+    box-shadow: 0 6px 18px rgba(6, 67, 139, 0.08);
+  }
+}
