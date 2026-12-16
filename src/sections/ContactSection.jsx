@@ -6,7 +6,8 @@ import { ButtonArrow } from '../components/ui/Icons.jsx';
 
 /**
  * Contact: details on the left, a small form on the right.
- * The form does not post anywhere: "Compose email" opens the visitor's mail app with the message filled in,
+ * The form does not post anywhere: "Send via Gmail" opens Gmail's compose window addressed to profile.email
+ * with the message filled in (falls back to the mail app if the new tab is blocked),
  * "Chat on Zalo" copies the message and opens Zalo.
  */
 export default function ContactSection({ id = 'contact' }) {
@@ -36,11 +37,19 @@ export default function ContactSection({ id = 'contact' }) {
     const { name, email, message } = readForm();
     const subject = `${vi ? 'Liên hệ từ' : 'Portfolio enquiry from'} ${name}`;
     const body = `${message}\n\n${name}\n${email}`;
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const params = new URLSearchParams({ view: 'cm', fs: '1', to: profile.email, su: subject, body });
+    // Open Gmail's compose window with the message filled in; fall back to the mail app if the tab is blocked.
+    // ('noopener' would make window.open return null, so the opener link is cut by hand instead.)
+    const tab = window.open(`https://mail.google.com/mail/?${params.toString()}`, '_blank');
+    if (tab) {
+      tab.opener = null;
+    } else {
+      window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
     setStatus(
       vi
-        ? 'Nếu ứng dụng email chưa mở, bạn có thể dùng địa chỉ email bên cạnh để liên hệ trực tiếp.'
-        : 'If your email app did not open, use the email address alongside to get in touch directly.',
+        ? `Đã mở Gmail với thư soạn sẵn gửi tới ${profile.email}. Bạn kiểm tra lại rồi bấm Gửi nhé.`
+        : `Opened Gmail with your message addressed to ${profile.email}. Review it and press Send.`,
     );
   };
 
@@ -139,8 +148,8 @@ export default function ContactSection({ id = 'contact' }) {
           <div className="portfolio-contact__send">
             <p>
               {t({
-                vi: 'Gửi qua email hoặc nhắn Zalo (tự sao chép nội dung).',
-                en: 'Send via email or chat on Zalo (copies your message).',
+                vi: 'Gửi qua Gmail hoặc nhắn Zalo (tự sao chép nội dung).',
+                en: 'Send via Gmail or chat on Zalo (copies your message).',
               })}
             </p>
             <div className="portfolio-contact__send-actions">
@@ -148,7 +157,7 @@ export default function ContactSection({ id = 'contact' }) {
                 {t({ vi: 'Nhắn Zalo', en: 'Chat on Zalo' })} <ButtonArrow />
               </button>
               <button className="btn btn-navy" type="submit">
-                {t({ vi: 'Soạn email', en: 'Compose email' })} <ButtonArrow />
+                {t({ vi: 'Gửi qua Gmail', en: 'Send via Gmail' })} <ButtonArrow />
               </button>
             </div>
           </div>
