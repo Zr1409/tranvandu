@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi tên file hàng loạt</title>
+<style>
+:root{color-scheme:light;--ink:#191a32;--muted:#555b74;--line:#e0e3ee;--purple:#503bc2;--tint:#f0edff;--error:#a21a39;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:var(--ink)}h1,h2,p{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.52;cursor:default}:focus-visible{outline:3px solid #826cff;outline-offset:2px}[hidden]{display:none!important}
+.wrap{width:min(1160px,calc(100% - 48px));margin:auto}.bar{background:white;border-bottom:1px solid var(--line)}.bar .wrap{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{display:flex;align-items:center;gap:9px;font-weight:750}.logo,.symbol{display:grid;place-items:center;font-weight:750;border-radius:9px}.logo{width:28px;height:28px;background:var(--purple);color:white}.local{color:var(--muted);font-size:.82rem}.local::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#19826a;margin-right:7px}
+.intro{padding:32px 0 22px}h1{font-size:clamp(2rem,5vw,3.15rem);line-height:1.12;letter-spacing:-.055em}.intro p{margin-top:8px;color:var(--muted)}
+.drop{display:flex;align-items:center;gap:13px;border:1px dashed #a99ae8;background:var(--tint);padding:14px 16px;border-radius:13px;margin-bottom:18px}.drop.hover{background:#ded5ff;border-color:var(--purple)}.symbol{width:39px;height:39px;background:white;color:var(--purple);font-size:23px;flex-shrink:0}.drop .button{margin-left:auto}.drop p,.hint{color:var(--muted);font-size:.82rem}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start;padding-bottom:25px}.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 17px #191a3206;min-width:0}.head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}h2{font-size:1.06rem}.inline,.checks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:7px 12px;font-weight:650;white-space:nowrap}.button:hover:not(:disabled){border-color:var(--purple)}.primary{background:var(--purple);color:white;border-color:var(--purple)}.primary:hover:not(:disabled){background:#3f2ba8}.link{color:var(--purple);background:none;border:0;padding:3px;font-size:.87rem}.link:hover:not(:disabled){text-decoration:underline}.count,.token{border:0;background:var(--tint);color:#46339f;border-radius:5px;padding:2px 6px;font-size:.79rem}.token{font-family:Consolas,monospace}.token:hover{background:#e1d9ff}
+form{padding:13px 15px 16px;display:grid;gap:10px}.group{display:grid;gap:5px}.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}label{font-weight:650;font-size:.86rem}input:not([type=checkbox]),select{width:100%;height:35px;border:1px solid #d8dced;border-radius:7px;background:#fcfcff;padding:4px 8px;color:var(--ink)}input[type=checkbox]{accent-color:var(--purple);margin:0}.check{display:flex;gap:5px;align-items:center}.replace-feedback{overflow-wrap:anywhere}.replace-feedback[data-state="note"]{color:#785213}.replace-feedback[data-state="success"]{color:#116651}
+.empty{min-height:300px;padding:20px;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center}.empty .symbol{background:var(--tint);margin-bottom:4px}.table-scroll{overflow:auto;max-height:540px}table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #eef0f7;overflow-wrap:anywhere}th{position:sticky;top:0;background:#f8f8fd;color:var(--muted);font-size:.79rem}td{vertical-align:top;font-size:.87rem}th:first-child,td:first-child{width:38px;text-align:center}th:last-child,td:last-child{width:86px;text-align:right}tbody tr:last-child td{border-bottom:0}.new{font-weight:650}.row-error{color:var(--error);display:block;font-weight:400;font-size:.78rem}.icons{display:flex;justify-content:flex-end;gap:4px}.icon{background:white;border:1px solid var(--line);color:var(--purple);width:28px;height:27px;padding:0;border-radius:5px;line-height:1;font-size:17px}.icon:hover:not(:disabled){background:var(--tint)}
+.foot{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 15px;color:var(--muted);font-size:.83rem}.error{color:var(--error)}.template-error{padding:8px 10px;border:1px solid #f1c7d0;border-radius:7px;background:#fff4f6;color:var(--error);font-size:.8rem;overflow-wrap:anywhere}.template-error ul{padding-left:18px;margin:4px 0 0}.template-error li+li{margin-top:3px}#template[aria-invalid="true"]{border-color:var(--error)}
+@media(max-width:850px){.layout{grid-template-columns:272px minmax(0,1fr);gap:12px}th,td{padding-inline:6px}th:first-child,td:first-child{width:27px}th:last-child,td:last-child{width:70px}}
+@media(max-width:660px){.wrap{width:calc(100% - 26px)}.layout{grid-template-columns:minmax(0,1fr)}.intro{padding:23px 0 16px}.drop{padding:10px;gap:8px}.drop .symbol{width:30px}.drop .button{padding-inline:8px}.empty{min-height:200px}}
+</style>
+<link rel="stylesheet" href="/assets/css/tool-theme.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><div class="brand"><span class="logo" aria-hidden="true">↳</span>Myn Tools</div><span class="local">Xử lý trên thiết bị</span></div></header>
+<main class="wrap">
+  <section class="intro"><h1>Đổi tên file hàng loạt</h1><p>Đặt quy tắc, xem trước tên mới rồi tải các bản sao đã đổi tên.</p></section>
+  <div class="drop" id="drop">
+    <span class="symbol" aria-hidden="true">↥</span><div><strong>Kéo thả file vào đây</strong><p>Thêm nhiều file cùng lúc.</p></div>
+    <button class="button" id="choose" type="button">Chọn file</button><input id="files" type="file" multiple hidden>
+  </div>
+  <div class="layout">
+    <section class="panel" aria-labelledby="rules-title">
+      <div class="head"><h2 id="rules-title">Quy tắc đổi tên</h2><button class="link" type="reset" form="rules">Đặt lại</button></div>
+      <form id="rules">
+        <div class="group">
+          <label for="template">Mẫu tên mới</label><input id="template" value="{name}{ext}" spellcheck="false" aria-describedby="tokens-help">
+          <div class="inline"><button type="button" class="token">{name}</button><button type="button" class="token">{ext}</button><button type="button" class="token">{n}</button><button type="button" class="token">{original}</button></div>
+          <p class="hint" id="tokens-help">Tên đã chỉnh · đuôi có dấu chấm · số thứ tự · tên gốc đầy đủ. Dùng <code>{{</code> và <code>}}</code> để chèn dấu ngoặc.</p>
+          <div class="template-error" id="template-error" role="status" hidden>
+            <strong id="template-error-title"></strong>
+            <ul>
+              <li>Chèn chữ <code>aa</code> và đánh số: <code>aa_{n}{ext}</code> → <code>aa_01.jpg</code></li>
+              <li>Giữ cặp ngoặc quanh chữ: <code>{{aa}}_{n}{ext}</code> → <code>{aa}_01.jpg</code></li>
+              <li>Dùng tên gốc và đánh số: <code>{name}_{n}{ext}</code> → <code>anh_01.jpg</code> với file <code>anh.jpg</code></li>
+            </ul>
+          </div>
+        </div>
+        <div class="group pair"><label>Tiền tố<input id="prefix" placeholder="VD: sp_" spellcheck="false"></label><label>Hậu tố<input id="suffix" placeholder="VD: _final" spellcheck="false"></label></div>
+        <div class="group">
+          <div class="group pair"><label>Tìm chuỗi<input id="find" placeholder="VD: Báo cáo" spellcheck="false" aria-describedby="replace-help replace-feedback"></label><label>Thay bằng<input id="replacement" placeholder="Bỏ trống để xóa" spellcheck="false" aria-describedby="replace-help replace-feedback"></label></div>
+          <div class="checks"><label class="check"><input id="regex" type="checkbox">Regex</label><label class="check"><input id="ignore-case" type="checkbox">Bỏ qua hoa/thường</label></div>
+          <p class="hint" id="replace-help">Ví dụ trong file mẫu: tìm <strong>Báo cáo</strong>, thay bằng <strong>Tổng kết</strong>. Thao tác áp dụng cho phần tên trước đuôi file.</p>
+          <p class="hint replace-feedback" id="replace-feedback" role="status" hidden></p>
+        </div>
+        <div class="group"><label for="letter-case">Kiểu chữ</label><select id="letter-case"><option value="none">Giữ nguyên</option><option value="lower">chữ thường</option><option value="upper">CHỮ HOA</option><option value="title">Viết Hoa Đầu Từ</option></select></div>
+        <div class="group pair"><label>Số bắt đầu<input id="start" type="number" min="0" max="999999999" step="1" value="1"></label><label>Độ dài số<input id="digits" type="number" min="1" max="12" step="1" value="2"></label></div>
+        <p class="hint">Đổi kiểu chữ trước khi thêm tiền tố, hậu tố. Số thứ tự theo thứ tự trong bảng.</p>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="preview-title">
+      <div class="head"><div class="inline"><h2 id="preview-title">Xem trước</h2><span class="count" id="count">0 file</span></div><div class="inline"><button class="link" id="clear" type="button" disabled>Xóa danh sách</button><button class="button primary" id="export" type="button" disabled>Tải ZIP</button></div></div>
+      <div class="empty" id="empty"><span class="symbol" aria-hidden="true">⇄</span><strong>Chưa có file nào</strong><p class="hint">Thêm file để xem tên gốc và tên mới.</p><button class="link" id="sample" type="button">Thử với 3 file mẫu</button></div>
+      <div class="table-scroll" id="table" hidden><table><thead><tr><th scope="col">#</th><th scope="col">Tên gốc</th><th scope="col">Tên mới</th><th scope="col">Tải / Xóa</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="foot"><span id="status" role="status">File gốc được giữ nguyên.</span><span id="size"></span></div>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+
+function parseTemplate(template) {
+  const fields = ['name', 'ext', 'n', 'original'];
+  return Array.from(template.matchAll(/\{\{|\}\}|\{([^{}]*)\}|[{}]|[^{}]+/g), ([part, key]) => {
+    if (part === '{{' || part === '}}') return part[0];
+    if (fields.includes(key)) return {key};
+    if (key !== undefined) {
+      const trimmed = key.trim();
+      if (fields.includes(trimmed)) throw Error('Bỏ khoảng trắng trong ' + part + '. Viết {' + trimmed + '}.');
+      throw Error('Mẫu không nhận diện ' + part + '. Hãy dùng {name}, {ext}, {n} hoặc {original}.');
+    }
+    if (part === '{' || part === '}') {
+      throw Error('Có dấu ' + part + ' đứng lẻ. Hãy đóng đủ cặp ngoặc hoặc gõ ' + part + part + ' để giữ dấu này.');
+    }
+    return part;
+  });
+}
+
+function workerMain() {
+  const encoder = new TextEncoder();
+
+  function changeCase(name, mode) {
+    if (mode === 'lower') return name.toLowerCase();
+    if (mode === 'upper') return name.toUpperCase();
+    if (mode === 'title') return name.toLowerCase().replace(/(^|[^\p{L}\p{M}\p{N}])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
+    return name;
+  }
+
+  function checkName(name) {
+    if (!name.trim() || name === '.' || name === '..') return 'Tên trống hoặc không hợp lệ.';
+    if (/[<>:"/\\|?*\x00-\x1f]/.test(name)) return 'Tên chứa ký tự bị cấm.';
+    if (/[. ]$/.test(name)) return 'Tên kết thúc bằng dấu chấm hoặc khoảng trắng.';
+    if (/^(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])$/i.test(name.split('.')[0].trimEnd())) return 'Tên dành riêng cho Windows.';
+    if (encoder.encode(name).length > 255) return 'Tên dài quá 255 byte.';
+    return '';
+  }
+
+  function preview(names, rules) {
+    const template = rules.template;
+    const numbered = template.some(part => part.key === 'n');
+    if (numbered && (!Number.isInteger(rules.start) || rules.start < 0 || rules.start > 999999999 ||
+        !Number.isInteger(rules.digits) || rules.digits < 1 || rules.digits > 12)) {
+      throw Error('Số bắt đầu phải từ 0 đến 999999999, độ dài số phải từ 1 đến 12.');
+    }
+    let matcher;
+    if (rules.find) {
+      const pattern = rules.regex ? rules.find : rules.find.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
+      try { matcher = new RegExp(pattern, rules.ignoreCase ? 'giu' : 'gu'); }
+      catch {
+        const error = Error('Biểu thức Regex không hợp lệ.');
+        error.field = 'find';
+        throw error;
+      }
+    }
+    const frequencies = new Map();
+    let matched = 0;
+    let replaced = 0;
+    const entries = names.map((original, index) => {
+      const dot = original.lastIndexOf('.');
+      const ext = dot > 0 ? original.slice(dot) : '';
+      let name = dot > 0 ? original.slice(0, dot) : original;
+      if (matcher) {
+        const updated = name.replace(matcher, rules.regex ? rules.replacement : () => rules.replacement);
+        if (updated !== name) {
+          matched++;
+          replaced++;
+        } else if (matcher.test(name)) {
+          matched++;
+          matcher.lastIndex = 0;
+        }
+        name = updated;
+      }
+      name = rules.prefix + changeCase(name, rules.letterCase) + rules.suffix;
+      const n = numbered ? String(rules.start + index).padStart(rules.digits, '0') : '';
+      const values = {name, ext, original, n};
+      const next = template.map(part => typeof part === 'string' ? part : values[part.key]).join('');
+      const key = next.normalize('NFC').toUpperCase().normalize('NFC');
+      frequencies.set(key, (frequencies.get(key) || 0) + 1);
+      return {next, key, error:checkName(next)};
+    });
+    const rows = entries.map(({next, key, error}) => ({next, error:error || (frequencies.get(key) > 1 ? 'Tên mới bị trùng.' : '')}));
+    return {rows, matched, replaced};
+  }
+
+  function record(length, fields) {
+    const bytes = new Uint8Array(length);
+    const view = new DataView(bytes.buffer);
+    for (const [offset, width, value] of fields) {
+      if (width === 4) view.setUint32(offset, value, true);
+      else view.setUint16(offset, value, true);
+    }
+    return bytes;
+  }
+
+  async function zip(entries) {
+    const archiveSize = entries.reduce((total, {file, next}) => total + file.size + 76 + 2 * encoder.encode(next).length, 22);
+    if (entries.length >= 65535 || archiveSize >= 0xffffffff) throw Error('ZIP vượt giới hạn 4 GiB hoặc 65.534 file. Hãy chia danh sách thành nhiều nhóm.');
+    const crcTable = Uint32Array.from({length:256}, (_, index) => {
+      for (let bit = 0; bit < 8; bit++) index = (index & 1 ? 0xedb88320 : 0) ^ (index >>> 1);
+      return index >>> 0;
+    });
+    const body = [];
+    const directory = [];
+    let offset = 0;
+    let centralSize = 0;
+    let done = 0;
+    for (const {file, next} of entries) {
+      const filename = encoder.encode(next);
+      let checksum = 0xffffffff;
+      for await (const bytes of file.stream()) {
+        for (let index = 0; index < bytes.length; index++) checksum = crcTable[(checksum ^ bytes[index]) & 255] ^ (checksum >>> 8);
+      }
+      checksum = (checksum ^ 0xffffffff) >>> 0;
+      const date = new Date(file.lastModified);
+      const year = Math.min(2107, Math.max(1980, date.getFullYear()));
+      const dosDate = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+      const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
+      // The UTF-8 flag preserves Vietnamese filenames. Compression method 0 stores the original bytes.
+      const local = record(30, [[0,4,0x04034b50],[4,2,20],[6,2,0x800],[10,2,dosTime],[12,2,dosDate],
+        [14,4,checksum],[18,4,file.size],[22,4,file.size],[26,2,filename.length]]);
+      const central = record(46, [[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,0x800],[12,2,dosTime],[14,2,dosDate],
+        [16,4,checksum],[20,4,file.size],[24,4,file.size],[28,2,filename.length],[42,4,offset]]);
+      body.push(local, filename, file);
+      directory.push(central, filename);
+      offset += local.length + filename.length + file.size;
+      centralSize += central.length + filename.length;
+      if (++done % 25 === 0 || done === entries.length) postMessage({done});
+    }
+    const end = record(22, [[0,4,0x06054b50],[8,2,entries.length],[10,2,entries.length],[12,4,centralSize],[16,4,offset]]);
+    return new Blob(body.concat(directory, end), {type:'application/zip'});
+  }
+
+  self.onmessage = async ({data}) => {
+    try {
+      if (data.kind === 'preview') postMessage(preview(data.names, data.rules));
+      else postMessage({blob:await zip(data.entries)});
+    } catch (error) { postMessage({error:error.message || 'Xử lý thất bại.', field:error.field}); }
+  };
+}
+
+const $ = id => document.getElementById(id);
+const workerURL = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')()'], {type:'text/javascript'}));
+const form = $('rules');
+const input = $('files');
+const body = $('rows');
+const zipButton = $('export');
+let files = [];
+let results = [];
+let job;
+let scheduled;
+let zipWorker;
+let previewMessage = '';
+let previewError = false;
+let zipMessage = '';
+let zipError = false;
+
+function sizeLabel(bytes) {
+  const [unit, label] = bytes >= 2 ** 30 ? [2 ** 30, 'GiB'] : bytes >= 2 ** 20 ? [2 ** 20, 'MiB'] : bytes >= 1024 ? [1024, 'KiB'] : [1, 'B'];
+  return new Intl.NumberFormat('vi', {maximumFractionDigits:1}).format(bytes / unit) + ' ' + label;
+}
+
+function getRules() {
+  return {
+    template:$('template').value, prefix:$('prefix').value, suffix:$('suffix').value,
+    find:$('find').value, replacement:$('replacement').value, letterCase:$('letter-case').value,
+    regex:$('regex').checked, ignoreCase:$('ignore-case').checked,
+    start:$('start').valueAsNumber, digits:$('digits').valueAsNumber
+  };
+}
+
+function updateStatus() {
+  const invalid = results.filter(row => row.error).length;
+  const changed = results.filter((row, index) => row.next !== files[index].name).length;
+  $('status').textContent = previewMessage && previewError ? previewMessage : zipMessage || previewMessage || (invalid ?
+    invalid + ' file có lỗi. Sửa tên trước khi tải ZIP.' : files.length ?
+    changed + '/' + files.length + ' file đổi tên' : 'File gốc được giữ nguyên.');
+  $('status').classList.toggle('error', previewError || zipError || Boolean(invalid && !zipMessage));
+  zipButton.disabled = !files.length || results.length !== files.length || Boolean(invalid || zipWorker);
+  zipButton.textContent = zipWorker ? 'Đang tạo ZIP…' : 'Tải ZIP';
+}
+
+function action(label, glyph, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.textContent = glyph;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function render() {
+  $('count').textContent = files.length + ' file';
+  $('empty').hidden = Boolean(files.length);
+  $('table').hidden = !files.length;
+  $('clear').disabled = !files.length;
+  $('size').textContent = files.length ? sizeLabel(files.reduce((total, file) => total + file.size, 0)) : '';
+  const fragment = document.createDocumentFragment();
+  files.forEach((file, index) => {
+    const row = document.createElement('tr');
+    const result = results[index];
+    row.insertCell().textContent = index + 1;
+    row.insertCell().textContent = file.name;
+    const next = row.insertCell();
+    next.className = 'new';
+    next.textContent = result?.next || '—';
+    if (result?.error) {
+      const note = document.createElement('span');
+      note.className = 'row-error';
+      note.textContent = result.error;
+      next.append(note);
+    }
+    const buttons = document.createElement('div');
+    buttons.className = 'icons';
+    const download = action('Tải ' + (result?.next || file.name), '↓', () => save(file, result.next));
+    download.disabled = !result || Boolean(result.error);
+    const remove = action('Xóa ' + file.name + ' khỏi danh sách', '×', () => {
+      files.splice(index, 1);
+      requestPreview(true);
+    });
+    buttons.append(download, remove);
+    row.insertCell().append(buttons);
+    fragment.append(row);
+  });
+  body.replaceChildren(fragment);
+  updateStatus();
+}
+
+function showReplaceFeedback(message = '', state = '') {
+  const feedback = $('replace-feedback');
+  feedback.hidden = !message;
+  feedback.textContent = message;
+  feedback.dataset.state = state;
+  feedback.classList.toggle('error', state === 'error');
+  $('find').setAttribute('aria-invalid', String(state === 'error'));
+}
+
+function requestPreview(filesChanged = false) {
+  clearTimeout(scheduled);
+  if (job) {
+    job.worker.terminate();
+    clearTimeout(job.timeout);
+    job = null;
+  }
+  results = [];
+  const rules = getRules();
+  const templateInput = $('template');
+  const errorBox = $('template-error');
+  let templateError = '';
+  try { rules.template = parseTemplate(rules.template); }
+  catch (error) { templateError = error.message; }
+
+  errorBox.hidden = !templateError;
+  $('template-error-title').textContent = templateError;
+  templateInput.setAttribute('aria-invalid', String(Boolean(templateError)));
+  templateInput.setAttribute('aria-describedby', templateError ? 'tokens-help template-error' : 'tokens-help');
+
+  const usesEditedName = !templateError && rules.template.some(part => part.key === 'name');
+  const canReplace = rules.find && usesEditedName && files.length;
+  if (!rules.find && rules.replacement) {
+    showReplaceFeedback('Nhập chuỗi cần tìm để áp dụng nội dung ở ô Thay bằng.', 'note');
+  } else if (rules.find && !templateError && !usesEditedName) {
+    showReplaceFeedback('Thêm {name} vào mẫu để dùng phần tên đã thay. Ví dụ {name}{ext}.', 'note');
+  } else if (rules.find && !files.length) {
+    showReplaceFeedback('Thêm file hoặc bấm Thử với 3 file mẫu để xem tên sau khi thay.', 'note');
+  } else {
+    showReplaceFeedback(canReplace ? 'Đang tìm trong tên file…' : '');
+  }
+
+  previewError = Boolean(templateError);
+  previewMessage = templateError ? 'Sửa mẫu tên để tiếp tục.' : files.length ? 'Đang cập nhật tên…' : '';
+  if (!zipWorker) {
+    zipMessage = '';
+    zipError = false;
+  }
+  if (filesChanged || templateError) render();
+  else {
+    for (const button of body.querySelectorAll('.icons button:first-child')) button.disabled = true;
+    updateStatus();
+  }
+  if (!files.length || templateError) return;
+  scheduled = setTimeout(() => {
+    function finish(data) {
+      if (job) {
+        job.worker.terminate();
+        clearTimeout(job.timeout);
+        job = null;
+      }
+      results = data.rows || [];
+      previewMessage = data.error || '';
+      previewError = Boolean(data.error);
+      if (data.field === 'find') {
+        showReplaceFeedback('Regex chưa đúng. Ví dụ IMG_[0-9]+ khớp với IMG_123. Tắt Regex nếu muốn tìm chữ nguyên văn.', 'error');
+      } else if (canReplace) {
+        if (data.error) showReplaceFeedback();
+        else if (!data.matched) {
+          const suggestion = rules.ignoreCase ? '' : ' Có thể bật Bỏ qua hoa/thường.';
+          showReplaceFeedback('Không tìm thấy chuỗi trong phần tên của ' + files.length + ' file.' + suggestion, 'note');
+        } else if (!data.replaced) {
+          showReplaceFeedback('Khớp ' + data.matched + ' file nhưng nội dung sau khi thay giống phần tên hiện tại.', 'note');
+        } else {
+          showReplaceFeedback('Đã thay chuỗi trong ' + data.replaced + '/' + files.length + ' tên file.', 'success');
+        }
+      }
+      render();
+    }
+    try {
+      const worker = new Worker(workerURL);
+      job = {worker, timeout:setTimeout(() => finish({error:'Quy tắc xử lý quá lâu. Hãy rút gọn Regex hoặc giảm số file.'}), 3500)};
+      worker.onmessage = event => { if (job?.worker === worker) finish(event.data); };
+      worker.onerror = () => { if (job?.worker === worker) finish({error:'Trình duyệt không thể tính tên mới.'}); };
+      worker.postMessage({kind:'preview', names:files.map(file => file.name), rules});
+    } catch { finish({error:'Trình duyệt không thể tính tên mới.'}); }
+  }, 100);
+}
+
+function save(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function addFiles(incoming) {
+  if (!incoming.length) return;
+  for (const file of incoming) files.push(file);
+  requestPreview(true);
+}
+
+$('choose').addEventListener('click', () => input.click());
+input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input', () => requestPreview());
+form.addEventListener('reset', () => queueMicrotask(() => requestPreview()));
+for (const token of form.querySelectorAll('.token')) {
+  token.addEventListener('click', () => {
+    const template = $('template');
+    template.setRangeText(token.textContent, template.selectionStart, template.selectionEnd, 'end');
+    template.focus();
+    requestPreview();
+  });
+}
+$('sample').addEventListener('click', () => {
+  form.reset();
+  $('template').value = '{name}_{n}{ext}';
+  addFiles(['Danh sách khách', 'Ghi chú', 'Báo cáo'].map(name => new File(['Nội dung mẫu: ' + name + '\n'], name + '.txt', {type:'text/plain'})));
+});
+$('clear').addEventListener('click', () => { files = []; requestPreview(true); $('choose').focus(); });
+const drop = $('drop');
+const draggingFiles = event => event.dataTransfer.types.includes('Files');
+window.addEventListener('dragover', event => { if (draggingFiles(event)) event.preventDefault(); });
+window.addEventListener('drop', event => { if (draggingFiles(event)) event.preventDefault(); });
+drop.addEventListener('dragover', event => {
+  if (draggingFiles(event)) {
+    event.dataTransfer.dropEffect = 'copy';
+    drop.classList.add('hover');
+  }
+});
+drop.addEventListener('dragleave', event => { if (!drop.contains(event.relatedTarget)) drop.classList.remove('hover'); });
+drop.addEventListener('drop', event => {
+  drop.classList.remove('hover');
+  const transfer = event.dataTransfer;
+  const containsFolder = Array.from(transfer.items).some(item => item.webkitGetAsEntry?.()?.isDirectory);
+  if (containsFolder) {
+    zipMessage = 'Hãy mở thư mục và chọn các file bên trong.';
+    zipError = true;
+    updateStatus();
+    return;
+  }
+  addFiles(transfer.files);
+});
+
+zipButton.addEventListener('click', () => {
+  if (zipButton.disabled) return;
+  const entries = files.map((file, index) => ({file, next:results[index].next}));
+  zipError = false;
+  zipMessage = 'Đang đóng gói 0/' + entries.length + ' file…';
+  function finish(message, error = false) {
+    zipWorker?.terminate();
+    zipWorker = null;
+    zipMessage = message;
+    zipError = error;
+    updateStatus();
+  }
+  try {
+    zipWorker = new Worker(workerURL);
+    zipWorker.onmessage = ({data}) => {
+      if (data.error) finish(data.error, true);
+      else if (data.blob) {
+        save(data.blob, 'files-da-doi-ten.zip');
+        finish('Đã tạo ZIP và bắt đầu tải xuống.');
+      } else {
+        zipMessage = 'Đang đóng gói ' + data.done + '/' + entries.length + ' file…';
+        updateStatus();
+      }
+    };
+    zipWorker.onerror = () => finish('Không thể đóng gói ZIP.', true);
+    zipWorker.postMessage({kind:'zip', entries});
+    updateStatus();
+  } catch { finish('Không thể đóng gói ZIP.', true); }
+});
+</script>
+</body>
+</html>

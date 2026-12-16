@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5fb">
+<title>Vector hóa ảnh thành SVG</title>
+<style>
+  :root{font:16px "Segoe UI",system-ui,sans-serif;color:#22213a;background:#f6f5fb;--ink:#22213a;--muted:#58566d;--border:#e4e0ef;--accent:#5535c9;--surface:#fff}
+  *{box-sizing:border-box}
+  body{margin:0}
+  button,input{font:inherit}
+  button{cursor:pointer;color:inherit}
+  button:disabled{cursor:default;opacity:.48}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+  [hidden]{display:none!important}
+  .shell{max-width:1376px;margin:auto;padding:0 clamp(20px,4vw,60px) 32px}
+  header{display:flex;align-items:center;gap:10px;height:70px;border-bottom:1px solid var(--border);font-size:.88rem;font-weight:750}
+  .mark{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#282044;color:#fff;font-family:Consolas,monospace}
+  .intro{padding:36px 0 27px;display:flex;align-items:end;justify-content:space-between;gap:20px}
+  h1,h2,p,figure{margin:0}
+  h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.072em;line-height:1.04}
+  .intro p{margin-top:10px;color:var(--muted);line-height:1.5}
+  .workspace{display:grid;grid-template-columns:276px minmax(0,1fr);gap:18px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:17px;min-width:0}
+  .controls{padding:17px}
+  .drop{width:100%;min-height:107px;border:1px dashed #aa9cdd;background:#f5f1ff;border-radius:12px;display:grid;place-content:center;gap:5px;text-align:center}
+  .drop.over,.drop:hover{background:#ebe3ff;border-color:var(--accent)}
+  .drop strong{font-size:.9rem;color:#392786}
+  .drop small{color:var(--muted);font-size:.73rem}
+  .drop .plus{font-size:1.3rem;color:var(--accent);line-height:1}
+  .sample{border:0;background:transparent;padding:9px 0;color:var(--accent);font-size:.78rem;font-weight:700}
+  .control-block{padding:14px 0 0;border-top:1px solid var(--border);margin-top:6px}
+  .control-block h2{font-size:.86rem;margin-bottom:9px}
+  .seg{display:flex;gap:4px;background:#f3f1f8;border-radius:9px;padding:4px}
+  .seg label{flex:1;position:relative;text-align:center;min-width:0}
+  .seg input{position:absolute;opacity:0}
+  .seg span{display:block;padding:7px 4px;border-radius:6px;cursor:pointer;font-size:.78rem;color:var(--muted);font-weight:650}
+  .seg input:checked + span{background:white;color:#433095;box-shadow:0 1px 3px #28204425}
+  .seg input:focus-visible + span{outline:2px solid var(--accent)}
+  .range{display:block;margin-top:13px}
+  .range-line{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:650}
+  output{font-family:Consolas,monospace;color:var(--accent);font-size:.76rem}
+  input[type=range]{display:block;width:100%;margin:5px 0 0;accent-color:var(--accent);height:18px}
+  .check{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:.77rem}
+  input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .action{padding:10px 14px;border-radius:9px;font-size:.82rem;font-weight:730;min-height:39px;border:1px solid var(--border);background:white;white-space:nowrap}
+  .action:hover:not(:disabled){border-color:var(--accent)}
+  .primary{border-color:var(--accent);background:var(--accent);color:white}
+  .primary:hover:not(:disabled){background:#4528b2}
+  .previews{padding:13px}
+  .preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  figure{overflow:hidden;border-radius:11px;border:1px solid var(--border)}
+  figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;font-size:.8rem;font-weight:750}
+  .tag{color:var(--muted);font: .72rem Consolas,monospace;white-space:nowrap}
+  .stage{height:clamp(235px,34vw,435px);display:grid;place-items:center;padding:14px;position:relative;overflow:hidden;background-color:#fff;background-image:conic-gradient(#eeecf5 25%,#fff 0 50%,#eeecf5 0 75%,#fff 0);background-size:20px 20px}
+  .stage img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;grid-area:1/1}
+  .stage .empty{grid-area:1/1;z-index:1;text-align:center;background:#fffffff0;border:1px solid var(--border);border-radius:9px;padding:8px 12px;color:var(--muted);font-size:.8rem}
+  .stats{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:39px;padding:11px 1px 0;color:var(--muted);font-size:.75rem;flex-wrap:wrap}
+  .swatches{display:flex;flex-wrap:wrap;gap:4px}
+  .swatch{width:14px;height:14px;border-radius:4px;border:1px solid #22213a30}
+  .note{margin:12px 0 0;font-size:.77rem;color:var(--muted);line-height:1.5}
+  .notice{color:#863a28}
+  @media(max-width:860px){.workspace{grid-template-columns:224px minmax(0,1fr)}.stage{height:clamp(180px,32vw,320px)}}
+  @media(max-width:660px){header{height:55px}.intro{display:block;padding:25px 0 16px}.intro .actions{margin-top:16px}.workspace{grid-template-columns:1fr;gap:13px}.stage{height:clamp(140px,43vw,240px);padding:6px}.previews{padding:8px}.preview-grid{gap:7px}figcaption{padding:8px;font-size:.72rem}.tag{font-size:.64rem}}
+</style>
+<link rel="stylesheet" href="/assets/css/tool-theme.css">
+</head>
+<body>
+<main class="shell">
+  <header><span class="mark" aria-hidden="true">V</span> Image Tools</header>
+  <section class="intro" aria-labelledby="title">
+    <div><h1 id="title">Vector hóa ảnh</h1><p>Chuyển logo, icon hoặc hình tương phản cao thành SVG.</p></div>
+    <div class="actions">
+      <button class="action" id="copy" disabled>Sao chép SVG</button>
+      <button class="action primary" id="download" disabled>Tải SVG ↓</button>
+    </div>
+  </section>
+  <div class="workspace">
+    <aside class="panel controls" aria-label="Cài đặt vector hóa">
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,.bmp" hidden>
+      <button class="drop" id="drop">
+        <span class="plus" aria-hidden="true">＋</span>
+        <strong>Chọn hoặc thả ảnh</strong>
+        <small>PNG, JPG, WebP, BMP · tối đa 25 MB</small>
+      </button>
+      <button class="sample" id="sample">Dùng ảnh mẫu</button>
+      <div class="control-block" id="settings">
+        <h2 id="mode-title">Chế độ</h2>
+        <div class="seg" role="group" aria-labelledby="mode-title">
+          <label><input type="radio" name="mode" value="color" checked><span>Nhiều màu</span></label>
+          <label><input type="radio" name="mode" value="mono"><span>Đen trắng</span></label>
+        </div>
+        <div id="color-settings">
+          <label class="range"><span class="range-line">Số màu tối đa <output for="colors">4</output></span><input id="colors" type="range" min="2" max="16" value="4"></label>
+          <label class="check"><input type="checkbox" id="removeWhite" checked>Bỏ nền trắng sát mép</label>
+        </div>
+        <div id="mono-settings" hidden>
+          <label class="range"><span class="range-line">Ngưỡng sáng <output for="threshold">128</output></span><input id="threshold" type="range" min="1" max="255" value="128"></label>
+          <label class="check"><input type="checkbox" id="invert">Lấy nét sáng thay cho nét tối</label>
+        </div>
+        <label class="range"><span class="range-line">Độ mượt <output for="smooth">1.2</output></span><input id="smooth" type="range" min="0" max="5" step="0.1" value="1.2"></label>
+        <label class="range"><span class="range-line">Diện tích vùng tối thiểu <output for="minArea">4 px²</output></span><input id="minArea" type="range" min="1" max="64" value="4"></label>
+      </div>
+    </aside>
+    <section aria-label="So sánh kết quả">
+      <div class="panel previews">
+        <div class="preview-grid">
+          <figure>
+            <figcaption>Ảnh gốc <span id="dimensions" class="tag"></span></figcaption>
+            <div class="stage"><img id="source" alt="Ảnh gốc" hidden><span class="empty" id="source-empty">Chọn ảnh để bắt đầu</span></div>
+          </figure>
+          <figure>
+            <figcaption>Kết quả <span class="tag">SVG</span></figcaption>
+            <div class="stage"><img id="result" alt="Ảnh SVG đã vector hóa" hidden><span class="empty" id="result-empty">Chưa có SVG</span></div>
+          </figure>
+        </div>
+        <div class="stats"><span id="status" role="status" aria-live="polite"></span><div class="swatches" id="swatches" aria-label="Bảng màu SVG"></div></div>
+      </div>
+      <p class="note">Ảnh xử lý ngay trên thiết bị. Ảnh chụp hoặc ảnh có nhiều chi tiết nhỏ có thể tạo SVG lớn.</p>
+    </section>
+  </div>
+</main>
+<script id="worker-code" type="text/plain">
+"use strict";
+function luminance(r, g, b) {
+    return (r * 54 + g * 183 + b * 19) / 256;
+}
+function colorDistance(a, b) {
+    return (a[0] - b[0]) ** 2 * 0.3 + (a[1] - b[1]) ** 2 * 0.59 + (a[2] - b[2]) ** 2 * 0.11;
+}
+function nearest(rgb, palette) {
+    let index = 0, best = Infinity;
+    for (let i = 0; i < palette.length; i++) {
+        const delta = colorDistance(rgb, palette[i]);
+        if (delta < best) {
+            best = delta;
+            index = i;
+        }
+    }
+    return index;
+}
+function reduceColors(bins, limit) {
+    if (!bins.length)
+        return [];
+    const dominant = bins.reduce((best, bin) => bin.n > best.n ? bin : best);
+    let palette = [dominant.rgb];
+    const distances = new Float64Array(bins.length);
+    distances.fill(Infinity);
+    while (palette.length < limit && palette.length < bins.length) {
+        const latest = palette[palette.length - 1];
+        let winner = 0, highest = 0;
+        for (let i = 0; i < bins.length; i++) {
+            distances[i] = Math.min(distances[i], colorDistance(bins[i].rgb, latest));
+            // Prefer flat logo colors to rare antialiased pixels.
+            const score = distances[i] * Math.sqrt(bins[i].n);
+            if (score > highest) {
+                winner = i;
+                highest = score;
+            }
+        }
+        if (!highest)
+            break;
+        palette.push(bins[winner].rgb);
+    }
+    for (let step = 0; step < 5; step++) {
+        const sums = palette.map(() => ({ count: 0, channels: [0, 0, 0] }));
+        for (const { rgb, n } of bins) {
+            const entry = sums[nearest(rgb, palette)];
+            entry.count += n;
+            for (let axis = 0; axis < 3; axis++)
+                entry.channels[axis] += rgb[axis] * n;
+        }
+        palette = palette.map((color, i) => sums[i].count
+            ? sums[i].channels.map(value => value / sums[i].count) : color);
+    }
+    return palette.map(color => color.map(Math.round));
+}
+function classify(pixels, w, h, options) {
+    const size = w * h;
+    const labels = new Uint8Array(size);
+    if (options.mode === 'mono') {
+        for (let i = 0; i < size; i++) {
+            const offset = i * 4;
+            const light = luminance(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+            if (pixels[offset + 3] >= 128 && (options.invert ? light >= options.threshold : light < options.threshold))
+                labels[i] = 1;
+        }
+        return { labels, palette: [[0, 0, 0]] };
+    }
+    const keys = new Uint16Array(size);
+    keys.fill(65535);
+    if (options.removeWhite) {
+        const queue = new Uint32Array(size);
+        let head = 0, tail = 0;
+        function seed(i) {
+            if (keys[i] === 65534)
+                return;
+            const offset = i * 4;
+            if (pixels[offset + 3] >= 128 && Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]) < 245)
+                return;
+            keys[i] = 65534;
+            queue[tail++] = i;
+        }
+        for (let x = 0; x < w; x++) {
+            seed(x);
+            seed((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+            seed(y * w);
+            seed(y * w + w - 1);
+        }
+        while (head < tail) {
+            const i = queue[head++];
+            const x = i % w;
+            if (x > 0)
+                seed(i - 1);
+            if (x + 1 < w)
+                seed(i + 1);
+            if (i >= w)
+                seed(i - w);
+            if (i + w < size)
+                seed(i + w);
+        }
+    }
+    const histogram = new Array(32768);
+    for (let i = 0; i < size; i++) {
+        const offset = i * 4;
+        if (keys[i] === 65534 || pixels[offset + 3] < 128)
+            continue;
+        const r = pixels[offset], g = pixels[offset + 1], b = pixels[offset + 2];
+        const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        keys[i] = key;
+        const bin = histogram[key] ?? (histogram[key] = { key, n: 0, rgb: [0, 0, 0] });
+        bin.n++;
+        bin.rgb[0] += r;
+        bin.rgb[1] += g;
+        bin.rgb[2] += b;
+    }
+    const bins = histogram.filter((bin) => bin !== undefined);
+    for (const bin of bins)
+        bin.rgb = bin.rgb.map(value => value / bin.n);
+    const palette = reduceColors(bins, options.colors);
+    const lookup = new Uint8Array(histogram.length);
+    for (const { key, rgb } of bins)
+        lookup[key] = nearest(rgb, palette) + 1;
+    for (let i = 0; i < size; i++)
+        if (keys[i] < lookup.length)
+            labels[i] = lookup[keys[i]];
+    return { labels, palette };
+}
+function area(points) {
+    let twice = 0;
+    for (let i = 0; i < points.length; i++) {
+        const a = points[i], b = points[(i + 1) % points.length];
+        twice += a[0] * b[1] - b[0] * a[1];
+    }
+    return twice / 2;
+}
+function segmentDistance(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const denominator = dx * dx + dy * dy;
+    const t = denominator ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / denominator)) : 0;
+    return (p[0] - a[0] - dx * t) ** 2 + (p[1] - a[1] - dy * t) ** 2;
+}
+function simplify(ring, tolerance) {
+    if (!tolerance || ring.length < 5)
+        return ring;
+    const start = ring[0];
+    let split = 1, longest = 0;
+    for (let i = 1; i < ring.length; i++) {
+        const length = segmentDistance(ring[i], start, start);
+        if (length > longest) {
+            longest = length;
+            split = i;
+        }
+    }
+    const points = [...ring, start];
+    const keep = new Uint8Array(points.length);
+    keep[0] = keep[split] = keep[ring.length] = 1;
+    const stack = [[0, split], [split, ring.length]];
+    while (stack.length) {
+        const [from, to] = stack.pop();
+        let furthest = tolerance * tolerance, pivot = -1;
+        for (let i = from + 1; i < to; i++) {
+            const distance = segmentDistance(points[i], points[from], points[to]);
+            if (distance > furthest) {
+                pivot = i;
+                furthest = distance;
+            }
+        }
+        if (pivot < 0)
+            continue;
+        keep[pivot] = 1;
+        stack.push([from, pivot], [pivot, to]);
+    }
+    const result = ring.filter((_, i) => keep[i]);
+    return result.length >= 3 && Math.sign(area(result)) === Math.sign(area(ring)) ? result : ring;
+}
+function pathData(ring, smooth) {
+    const format = (p) => p.map(value => Math.round(value * 100) / 100).join(' ');
+    if (!smooth)
+        return 'M' + ring.map(format).join('L') + 'Z';
+    const rounded = ring.map((p, i) => {
+        const a = ring[(i + ring.length - 1) % ring.length], b = ring[(i + 1) % ring.length];
+        const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]];
+        const lenA = Math.hypot(...u), lenB = Math.hypot(...v);
+        const cosine = (u[0] * v[0] + u[1] * v[1]) / (lenA * lenB);
+        // Keep sharper corners and trim shallow turns before fitting a cubic.
+        const cut = cosine < -0.32 ? Math.min(lenA * 0.35, lenB * 0.35, smooth * 1.25) : 0;
+        const along = (direction, length, factor) => [p[0] + direction[0] * cut * factor / length, p[1] + direction[1] * cut * factor / length];
+        return { entry: format(along(u, lenA, 1)), exit: format(along(v, lenB, 1)),
+            cubic: cut ? 'C' + [along(u, lenA, 1 / 3), along(v, lenB, 1 / 3), along(v, lenB, 1)].map(format).join(' ') : '' };
+    });
+    return 'M' + rounded[0].entry + rounded[0].cubic + rounded.slice(1).map(p => 'L' + p.entry + p.cubic).join('') + 'Z';
+}
+function trace(job) {
+    const { width: w, height: h, originalWidth, originalHeight, options } = job;
+    const { labels, palette } = classify(new Uint8ClampedArray(job.pixels), w, h, options);
+    const edges = new Uint8Array(labels.length);
+    const rings = palette.map(() => []);
+    for (let i = 0; i < labels.length; i++) {
+        const color = labels[i], x = i % w;
+        if (!color)
+            continue;
+        if (i < w || labels[i - w] !== color)
+            edges[i] |= 1;
+        if (x === w - 1 || labels[i + 1] !== color)
+            edges[i] |= 2;
+        if (i >= labels.length - w || labels[i + w] !== color)
+            edges[i] |= 4;
+        if (x === 0 || labels[i - 1] !== color)
+            edges[i] |= 8;
+    }
+    const dx = [1, 0, -1, 0], dy = [0, 1, 0, -1];
+    const ownerX = [0, -1, -1, 0], ownerY = [0, 0, -1, -1];
+    const cornerX = [0, 1, 1, 0], cornerY = [0, 0, 1, 1];
+    const turns = [1, 0, 3, 2];
+    let contours = 0, nodes = 0;
+    for (let i = 0; i < edges.length; i++) {
+        while (edges[i]) {
+            const color = labels[i];
+            const first = 31 - Math.clz32(edges[i] & -edges[i]);
+            const sx = i % w + cornerX[first], sy = Math.floor(i / w) + cornerY[first];
+            let x = sx, y = sy, dir = first, cell = i;
+            let ring = [];
+            do {
+                edges[cell] &= ~(1 << dir);
+                x += dx[dir];
+                y += dy[dir];
+                let next = -1;
+                for (const turn of turns) {
+                    const candidate = (dir + turn) & 3;
+                    if (x === sx && y === sy && candidate === first) {
+                        next = 4;
+                        break;
+                    }
+                    const cx = x + ownerX[candidate], cy = y + ownerY[candidate];
+                    if (cx < 0 || cx >= w || cy < 0 || cy >= h)
+                        continue;
+                    const neighbor = cy * w + cx;
+                    if (labels[neighbor] !== color || !(edges[neighbor] & (1 << candidate)))
+                        continue;
+                    cell = neighbor;
+                    next = candidate;
+                    break;
+                }
+                if (next !== dir)
+                    ring.push([x, y]);
+                if (next < 0) {
+                    ring = [];
+                    break;
+                }
+                dir = next;
+            } while (dir !== 4);
+            if (ring.length < 3 || Math.abs(area(ring)) < options.minArea)
+                continue;
+            ring = simplify(ring, options.smooth * 0.8);
+            rings[color - 1].push(pathData(ring, options.smooth));
+            contours++;
+            nodes += ring.length;
+        }
+    }
+    const colors = [];
+    const paths = rings.flatMap((ring, i) => {
+        if (!ring.length)
+            return [];
+        const hex = '#' + palette[i].map(value => value.toString(16).padStart(2, '0')).join('');
+        colors.push(hex);
+        return ['  <path fill="' + hex + '" fill-rule="evenodd" d="' + ring.join('') + '"/>'];
+    });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + originalWidth + '" height="' + originalHeight +
+        '" viewBox="0 0 ' + w + ' ' + h + '">\n' + paths.join('\n') + '\n</svg>\n';
+    return { svg, contours, nodes, paths: paths.length, colors };
+}
+self.addEventListener('message', (event) => {
+    try {
+        self.postMessage({ id: event.data.id, ...trace(event.data) });
+    }
+    catch {
+        self.postMessage({ id: event.data.id, error: 'Không thể xử lý ảnh này.' });
+    }
+});
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const input = get('file'), drop = get('drop'), source = get('source'), result = get('result');
+  const status = get('status'), download = get('download'), copy = get('copy');
+  const workerUrl = URL.createObjectURL(new Blob([get('worker-code').textContent], {type:'text/javascript'}));
+  const number = new Intl.NumberFormat('vi-VN');
+  let current, sourceUrl, resultUrl, svg, worker, timer, revision = 0, request = 0;
+
+  function message(value, error = false) {
+    status.textContent = value;
+    status.classList.toggle('notice', error);
+  }
+
+  function resetResult() {
+    svg = '';
+    download.disabled = copy.disabled = true;
+    get('swatches').replaceChildren();
+    result.hidden = true;
+    result.removeAttribute('src');
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    resultUrl = undefined;
+    get('result-empty').hidden = false;
+    get('result-empty').textContent = 'Chưa có SVG';
+  }
+
+  function cancel() {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = undefined;
+    revision++;
+  }
+
+  function schedule() {
+    if (!current) return;
+    cancel();
+    const id = revision;
+    download.disabled = copy.disabled = true;
+    message('Đang vector hóa…');
+    get('result-empty').textContent = 'Đang xử lý…';
+    timer = setTimeout(() => {
+      try {
+        const {pixels, width, height, originalWidth, originalHeight} = current;
+        const options = {
+          mode: document.querySelector('input[name=mode]:checked').value,
+          colors: +get('colors').value, threshold: +get('threshold').value,
+          invert: get('invert').checked, removeWhite: get('removeWhite').checked,
+          smooth: +get('smooth').value, minArea: +get('minArea').value
+        };
+        const active = new Worker(workerUrl);
+        worker = active;
+        const failed = error => {
+          if (id !== revision) return;
+          active.terminate();
+          worker = undefined;
+          resetResult();
+          message(error || 'Không thể khởi chạy bộ xử lý ảnh.', true);
+        };
+        active.onerror = () => failed();
+        active.onmessage = ({data}) => {
+          if (data.id !== revision) return;
+          if (data.error) { failed(data.error); return; }
+          active.terminate();
+          worker = undefined;
+          resetResult();
+          if (!data.paths) {
+            message('Không tìm thấy vùng ảnh. Hãy chỉnh ngưỡng sáng, nền hoặc diện tích tối thiểu.', true);
+            return;
+          }
+          svg = data.svg;
+          const blob = new Blob([svg], {type:'image/svg+xml'});
+          resultUrl = URL.createObjectURL(blob);
+          result.src = resultUrl;
+          result.hidden = false;
+          get('result-empty').hidden = true;
+          download.disabled = copy.disabled = false;
+          const size = blob.size < 1024 ? number.format(blob.size) + ' B' : number.format(Math.round(blob.size / 102.4) / 10) + ' KB';
+          const scaled = width === originalWidth && height === originalHeight ? '' : ' · Dò ở ' + width + ' × ' + height;
+          message(data.paths + ' màu · ' + number.format(data.contours) + ' đường viền · ' + size + scaled);
+          for (const color of data.colors) {
+            const swatch = document.createElement('span');
+            swatch.className = 'swatch';
+            swatch.title = color;
+            swatch.style.backgroundColor = color;
+            get('swatches').append(swatch);
+          }
+        };
+        const buffer = pixels.slice(0);
+        active.postMessage({id, pixels:buffer, width, height, originalWidth, originalHeight, options}, [buffer]);
+      } catch {
+        cancel();
+        resetResult();
+        message('Không thể chạy bộ xử lý ảnh trong trình duyệt này.', true);
+      }
+    }, 120);
+  }
+
+  async function openImage(file, name = file.name) {
+    const id = ++request;
+    cancel();
+    current = undefined;
+    resetResult();
+    source.hidden = true;
+    source.removeAttribute('src');
+    if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+    sourceUrl = undefined;
+    get('dimensions').textContent = '';
+    get('source-empty').hidden = false;
+    get('source-empty').textContent = 'Chọn ảnh để bắt đầu';
+    if (file.size > 25_000_000 || !(/^(image\/(png|jpeg|webp|bmp|x-ms-bmp))$/i.test(file.type) || (!file.type && /\.(png|jpe?g|webp|bmp)$/i.test(name)))) {
+      message('Hãy chọn ảnh PNG, JPG, WebP hoặc BMP dưới 25 MB.', true);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    message('Đang mở ảnh…');
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (id !== request) { URL.revokeObjectURL(url); return; }
+      const originalWidth = image.naturalWidth, originalHeight = image.naturalHeight;
+      const scale = Math.min(1, 1024 / Math.max(originalWidth, originalHeight));
+      const width = Math.max(1, Math.round(originalWidth * scale)), height = Math.max(1, Math.round(originalHeight * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, 0, 0, width, height);
+      current = {pixels:ctx.getImageData(0, 0, width, height).data.buffer, width, height, originalWidth, originalHeight, name};
+      sourceUrl = url;
+      source.src = url;
+      source.hidden = false;
+      get('source-empty').hidden = true;
+      get('dimensions').textContent = originalWidth + ' × ' + originalHeight;
+      schedule();
+    } catch {
+      URL.revokeObjectURL(url);
+      if (id === request) message('Không đọc được ảnh. Hãy thử một tệp khác.', true);
+    }
+  }
+
+  function sample() {
+    const id = ++request;
+    const canvas = document.createElement('canvas');
+    canvas.width = 420;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#f7edda';
+    ctx.fillRect(0, 0, 420, 420);
+    ctx.translate(210, 195);
+    const ink = '#282044', lilac = '#7650df', orange = '#f46f47';
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate(i * Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(0, -75, 29, 49, 0, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? lilac : ink;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.moveTo(9, 0);
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = orange;
+    ctx.fill('evenodd');
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    ctx.fillText('F L O R A', 0, 149);
+    canvas.toBlob(blob => {
+      if (blob && id === request) openImage(blob, 'flora-mau.png');
+    }, 'image/png');
+  }
+
+  drop.onclick = () => input.click();
+  input.onchange = () => {
+    if (input.files[0]) openImage(input.files[0]);
+    input.value = '';
+  };
+  drop.ondragover = event => { event.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = event => {
+    event.preventDefault();
+    drop.classList.remove('over');
+    if (event.dataTransfer.files[0]) openImage(event.dataTransfer.files[0]);
+  };
+  window.addEventListener('dragover', event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); });
+  window.addEventListener('drop', event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); });
+  get('sample').onclick = sample;
+  get('settings').addEventListener('input', event => {
+    const control = event.target;
+    if (control.type === 'range') {
+      document.querySelector('output[for="' + control.id + '"]').value = control.value + (control.id === 'minArea' ? ' px²' : '');
+    }
+    const mono = document.querySelector('input[name=mode]:checked').value === 'mono';
+    get('color-settings').hidden = mono;
+    get('mono-settings').hidden = !mono;
+    schedule();
+  });
+  download.onclick = () => {
+    if (!svg || !current || !resultUrl) return;
+    const link = document.createElement('a');
+    link.href = resultUrl;
+    link.download = current.name.replace(/\.[^.]+$/, '') + '-vector.svg';
+    link.click();
+  };
+  copy.onclick = async () => {
+    if (!svg) return;
+    const snapshot = svg, id = revision;
+    const label = 'Sao chép SVG';
+    try {
+      if (!navigator.clipboard) throw new Error();
+      await navigator.clipboard.writeText(snapshot);
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = snapshot;
+      field.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.append(field);
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      field.remove();
+      copy.focus();
+      if (!copied) { message('Không thể sao chép. Bạn vẫn có thể tải tệp SVG.', true); return; }
+    }
+    if (id !== revision) return;
+    copy.textContent = 'Đã sao chép';
+    setTimeout(() => { copy.textContent = label; }, 1500);
+  };
+  sample();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi" data-type="software">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="description" content="Chuyển ảnh thành pixel art ngay trên máy. Chọn độ phân giải, bảng màu và dithering, xuất PNG trong suốt." />
+  <meta name="theme-color" content="#141c1b" />
+  <title>Pixel Art — Xưởng chuyển ảnh</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23bcf56b' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23141c1b' d='M7 7h18v12H13v6H7zm6 6v3h6v-3z'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="/assets/js/index-D5cJdJCC.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/css/index-BVkI3RBr.css">
+  <link rel="stylesheet" href="/assets/css/tool-theme.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" target="_top" href="/tools" aria-label="Pixel Art trang chủ"><span class="brandmark" aria-hidden="true">▦</span><strong>PIXEL ART</strong><span class="brand-divider"></span><span class="brand-sub">Xưởng chuyển ảnh</span></a>
+    <div class="local-note"><span aria-hidden="true">◈</span> Xử lý trên thiết bị</div>
+    <button class="quiet help-trigger" id="help" aria-label="Xem hướng dẫn">Hướng dẫn <span aria-hidden="true">?</span></button>
+  </header>
+  <main class="workspace">
+    <aside class="settings" aria-label="Thiết lập pixel art">
+      <div class="intro"><div class="eyebrow">ẢNH THÀNH TỪNG Ô MÀU</div><h1>Tạo pixel art<span>.</span></h1><p>Ít điểm ảnh hơn.<br>Nhiều cá tính hơn.</p></div>
+      <section class="control-group source-group">
+        <h2>Ảnh đầu vào</h2>
+        <button class="upload" id="upload"><span class="upload-icon" aria-hidden="true">＋</span><strong>Chọn hoặc thả ảnh</strong><small>PNG, JPG, WebP, AVIF · tối đa 30 MB</small></button>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" hidden />
+        <div class="file-row"><span id="filename" title="Phong cảnh mẫu">Phong cảnh mẫu</span><button class="text-button" id="sample">Dùng ảnh mẫu</button></div>
+      </section>
+      <section class="control-group">
+        <h2>Độ phân giải <span class="muted">cạnh dài</span></h2>
+        <div class="segmented resolution" role="group" aria-label="Độ phân giải"><button data-size="32" aria-pressed="false">32 <small>px</small></button><button data-size="64" aria-pressed="true" class="active">64 <small>px</small></button><button data-size="128" aria-pressed="false">128 <small>px</small></button></div>
+        <div class="label-row"><label for="colors">Số màu tối đa</label><output id="color-value" for="colors">16</output></div>
+        <input type="range" id="colors" min="2" max="64" value="16" />
+        <div class="range-ends"><span>2 màu</span><span>64 màu</span></div>
+      </section>
+      <section class="control-group">
+        <h2><label for="palette-mode">Bảng màu</label></h2>
+        <select id="palette-mode"><option value="auto">Tự động · Median cut</option><option value="pico8">PICO-8 · 16 màu</option><option value="gameboy">Game Boy · 4 màu</option><option value="mono">Đen trắng · 2 màu</option><option value="custom">Bảng màu riêng</option></select>
+        <div id="custom-panel" hidden><label for="custom-colors" class="small-label">Mã HEX, cách nhau bởi dấu phẩy hoặc dòng mới</label><textarea id="custom-colors" rows="3" spellcheck="false">#142d3b, #296b73, #79b8a4, #f4e3bc</textarea><div class="custom-actions"><input type="color" id="color-picker" value="#f6ba64" aria-label="Chọn màu để thêm" /><button id="add-color" class="text-button">Thêm màu</button></div></div>
+        <div class="label-row toggle-row"><label for="dither">Dithering<small>Floyd–Steinberg</small></label><input type="checkbox" role="switch" id="dither" /></div>
+        <p class="hint">Rải điểm màu để chuyển sắc mềm hơn.</p>
+      </section>
+      <section class="control-group export-group">
+        <div class="label-row"><label for="scale">Kích thước xuất</label><select id="scale"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option></select></div>
+        <div class="export-info"><span id="export-dimensions">512 × 384 px</span><span>PNG · giữ alpha</span></div>
+        <button id="export" class="primary" disabled><span aria-hidden="true">⤓</span> Tải PNG pixel art</button>
+        <button id="export-palette" class="secondary" disabled>Tải bảng màu</button>
+      </section>
+      <p class="privacy">Ảnh của bạn chỉ ở trong trình duyệt.</p>
+    </aside>
+    <section class="editor" aria-label="Không gian xem trước">
+      <div class="editor-top"><div class="document-title"><span class="doc-icon" aria-hidden="true">▧</span><span id="document-name">Phong cảnh mẫu</span><span class="tag">PNG</span></div><button class="text-button" id="reset">Đặt lại thông số</button></div>
+      <div class="toolbar"><div class="view-tabs" role="group" aria-label="Chế độ xem"><button data-view="pixel" class="active" aria-pressed="true">Pixel art</button><button data-view="original" aria-pressed="false">Ảnh gốc</button><button data-view="compare" aria-pressed="false">So sánh</button></div><div class="view-options"><button id="grid" class="icon-button" aria-pressed="false" title="Bật/tắt lưới" aria-label="Bật/tắt lưới">▦</button><span class="toolbar-divider"></span><label class="sr-only" for="zoom">Thu phóng</label><select id="zoom"><option value="fit">Vừa khung</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option><option value="16">1600%</option></select></div></div>
+      <div id="viewport" class="viewport"><div class="canvas-pad"><div id="artboard" class="artboard"><canvas id="result" aria-label="Ảnh pixel art xem trước"></canvas><canvas id="original" aria-label="Ảnh gốc xem trước" hidden></canvas><div id="pixel-grid" class="pixel-grid" hidden></div><div id="compare-line" class="compare-line" hidden><span>↔</span></div></div></div><div class="drop-overlay">Thả ảnh để bắt đầu</div></div>
+      <div id="compare-controls" class="compare-controls" hidden><span>Ảnh gốc</span><input id="compare" type="range" min="0" max="100" value="50" aria-label="Vị trí so sánh ảnh gốc và pixel art" /><span>Pixel art</span></div>
+      <div class="statusbar"><div id="status" role="status" aria-live="polite">Đang chuẩn bị ảnh mẫu…</div><span id="dimensions">64 × 48 px</span><span class="status-algorithm">NEAREST NEIGHBOR</span></div>
+      <section class="palette-tray"><div class="palette-heading"><div><h2>Bảng màu đầu ra <span id="palette-count">16 màu</span></h2><p>Nhấn một màu để sao chép mã HEX.</p></div><span class="alpha-note"><span class="alpha-icon"></span> Alpha riêng</span></div><div id="swatches" class="swatches" aria-label="Bảng màu đầu ra"></div></section>
+      <footer class="editor-footer"><span>32 / 64 / 128 <span class="muted">— từ ảnh đến pixel</span></span><span>Không làm mượt khi phóng lớn</span></footer>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="help-dialog"><button id="close-help" class="dialog-close" aria-label="Đóng hướng dẫn">×</button><div class="eyebrow">PIXEL ART</div><h2>Từ ảnh đến pixel art</h2><ol><li>Chọn hoặc kéo một ảnh vào cửa sổ.</li><li>Chọn cạnh dài 32, 64 hoặc 128 px. Tỉ lệ ảnh luôn được giữ.</li><li>Giảm số màu, chọn bảng màu và thử bật dithering.</li><li>Chọn mức phóng lớn và tải PNG. Tải bảng màu dưới dạng JSON và ảnh PNG riêng.</li></ol><p>Độ trong suốt được giữ riêng, không tính là một màu. Ảnh trong suốt hoàn toàn sẽ có bảng màu rỗng. Kết quả phụ thuộc độ tương phản và chi tiết ảnh đầu vào.</p><p>Ảnh được thu nhỏ với lọc diện tích gần đúng qua nhiều bước, giảm màu bằng median cut và phóng lớn bằng nearest neighbor. Không có dữ liệu nào được gửi lên máy chủ.</p></dialog>
+</body></html>
