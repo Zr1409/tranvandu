@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { handleContact } from './api/_mail.js';
 import react from '@vitejs/plugin-react';
 
 /**
@@ -15,9 +16,43 @@ function toolPages() {
   };
 }
 
-export default defineConfig({
+/** Dev only: answer POST /api/contact the same way the Vercel function does (reads .env.local). */
+function contactApi(env) {
+  return (req, res, next) => {
+    if (req.url?.split('?')[0] !== '/api/contact') return next();
+    const reply = (status, body) => {
+      res.statusCode = status;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(body));
+    };
+    if (req.method !== 'POST') return reply(405, { ok: false, error: 'method_not_allowed' });
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 20000) req.destroy();
+    });
+    req.on('end', async () => {
+      let payload = {};
+      try {
+        payload = JSON.parse(raw || '{}');
+      } catch {
+        /* handled as missing fields */
+      }
+      const { status, body } = await handleContact(payload, env);
+      reply(status, body);
+    });
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    {
+      name: 'contact-api',
+      configureServer(server) {
+        server.middlewares.use(contactApi({ ...process.env, ...loadEnv(mode, process.cwd(), '') }));
+      },
+    },
     {
       name: 'legacy-tool-pages',
       configureServer(server) {
@@ -38,4 +73,4 @@ export default defineConfig({
     // Keep the React bundle apart from the legacy tool bundle in public/assets.
     assetsDir: 'static',
   },
-});
+}));

@@ -3,6 +3,6 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/tools/:slug", "destination": "/pages/tool.html" },
-    { "source": "/((?!assets/|static/|files/|pages/|tools/.+).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|static/|files/|pages/|tools/.+).*)", "destination": "/index.html" }
   ]
 }

@@ -689,3 +689,6 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
   padding-top: clamp(8px, 1.5vw, 24px) !important;
   padding-bottom: var(--section-gap) !important;
 }
+
+/* Contact form: hidden field that only bots fill in */
+.portfolio-contact__trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

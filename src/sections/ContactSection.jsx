@@ -6,7 +6,7 @@ import { ButtonArrow } from '../components/ui/Icons.jsx';
 
 /**
  * Contact: details on the left, a small form on the right.
- * "Send email" posts the form through FormSubmit (formsubmit.co), which delivers it to profile.email.
+ * "Send email" posts the form to /api/contact (api/contact.js), which mails it to profile.email via Gmail.
  * "Chat on Zalo" copies the message and opens Zalo.
  */
 export default function ContactSection({ id = 'contact' }) {
@@ -36,26 +36,21 @@ export default function ContactSection({ id = 'contact' }) {
     }
     if (sending) return;
     const { name, email, message } = readForm();
-    const subject = `${vi ? 'Liên hệ từ portfolio' : 'Portfolio enquiry'}: ${name}`;
+    const website = String(new FormData(form).get('website') ?? '');
     setSending(true);
     setStatus(vi ? 'Đang gửi…' : 'Sending…');
     try {
-      // FormSubmit forwards the message to profile.email; the visitor's address is set as Reply-To.
-      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+      // api/contact.js sends the message from my Gmail account to my inbox, with the visitor as Reply-To.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _subject: subject,
-          _replyto: email,
-          _template: 'table',
-          _captcha: 'false',
-        }),
-      });
+        body: JSON.stringify({ name, email, message, website, lang }),
+        signal: controller.signal,
+      }).finally(() => clearTimeout(timer));
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || `HTTP ${res.status}`);
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
       form.reset();
       setStatus(
         vi
@@ -63,17 +58,7 @@ export default function ContactSection({ id = 'contact' }) {
           : 'Sent! I have received your message and will reply to your email soon.',
       );
     } catch (error) {
-      const reason = String(error?.message ?? '');
-      console.warn('[contact] FormSubmit did not deliver the message:', reason);
-      // Until the owner clicks "Activate Form" in FormSubmit's confirmation email, every submission is refused.
-      if (/activat/i.test(reason)) {
-        setStatus(
-          vi
-            ? 'Hộp thư nhận tin nhắn đang chờ kích hoạt. Bạn có thể gửi trực tiếp tới ' + profile.email + ' trong lúc này nhé.'
-            : 'The contact inbox is waiting to be activated. Meanwhile, please email ' + profile.email + ' directly.',
-        );
-        return;
-      }
+      console.warn('[contact] message not sent:', error?.message ?? error);
       setStatus(
         vi
           ? `Chưa gửi được. Bạn thử lại sau, hoặc gửi trực tiếp tới ${profile.email} nhé.`
@@ -175,6 +160,10 @@ export default function ContactSection({ id = 'contact' }) {
               maxLength={4000}
               placeholder={t({ vi: 'Kể mình nghe về dự án hoặc cơ hội làm việc…', en: 'Tell me about your project or opportunity…' })}
             />
+          </div>
+          <div className="portfolio-contact__trap" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <div className="portfolio-contact__send">
             <p>

@@ -132,6 +132,20 @@ The project then shows on the home page and gets its own page at `/projects/<slu
 
 The tool pages read the slug from the browser address. The server must therefore serve `/pages/tool.html` for `/tools/<slug>` without redirecting, and serve the files under it directly. `vite.config.js` does this in development and preview; `vercel.json` does it in production.
 
+## Contact form
+
+The contact form posts to `/api/contact` (`api/contact.js`), a Vercel function that sends the message from a Gmail account with [Nodemailer](https://nodemailer.com/). The visitor's address is set as Reply-To, so you can answer straight from Gmail. In `npm run dev`, Vite answers the same route.
+
+Set these environment variables in **Vercel → Project → Settings → Environment Variables** (and in `.env.local` for local testing, see `.env.example`):
+
+| Variable | Value |
+| --- | --- |
+| `GMAIL_USER` | The Gmail address that sends the mail |
+| `GMAIL_APP_PASSWORD` | A 16-character [Google App Password](https://myaccount.google.com/apppasswords) (needs 2-Step Verification) |
+| `CONTACT_TO` | Optional inbox for messages (defaults to `GMAIL_USER`) |
+
+Redeploy after changing the variables.
+
 ## Deployment
 
 The site deploys to Vercel with the settings in `vercel.json`:
