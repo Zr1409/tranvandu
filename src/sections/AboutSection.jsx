@@ -1,8 +1,6 @@
 import { useLanguage } from '../i18n/LanguageContext.jsx';
 import profile from '../data/profile.js';
 import { aboutFacts, timeline } from '../data/home.js';
-import Button from '../components/ui/Button.jsx';
-import { ArrowIcon } from '../components/ui/Icons.jsx';
 
 /** About me: portrait, short bio, key facts and the education / experience timeline. */
 export default function AboutSection() {
@@ -17,11 +15,6 @@ export default function AboutSection() {
           <div className="portfolio-about__portrait-frame">
             <img src={profile.portrait} alt={vi ? 'Ảnh chân dung Trần Văn Đủ' : 'Portrait of Tran Van Du'} loading="eager" decoding="async" />
           </div>
-          <figcaption className="portfolio-about__portrait-meta">
-            <strong>{vi ? profile.fullName : profile.fullNameEn}</strong>
-            <span>{profile.roleTitle}</span>
-            <small>{t(profile.location)}</small>
-          </figcaption>
         </figure>
 
         <div className="portfolio-about__intro">
@@ -61,17 +54,6 @@ export default function AboutSection() {
               </div>
             ))}
           </dl>
-          <div className="portfolio-about__actions">
-            <Button href="#contact" size="sm">
-              {t({ vi: 'Liên hệ ngay', en: 'Get in touch' })}
-            </Button>
-            <a className="portfolio-about__link" href={profile.githubUrl} target="_blank" rel="noreferrer">
-              GitHub <ArrowIcon className="Button-module__ByLyja__icon" />
-            </a>
-            <a className="portfolio-about__link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
-              LinkedIn <ArrowIcon className="Button-module__ByLyja__icon" />
-            </a>
-          </div>
         </div>
       </div>
 

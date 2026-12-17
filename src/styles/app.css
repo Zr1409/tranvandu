@@ -623,6 +623,15 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
 @media (max-width: 600px) {
   .portfolio-about .portfolio-about__portrait-card { max-width: 340px; }
 }
+/* Desktop: the portrait (no caption now) is exactly as tall as the text column, so both sides line up top and bottom */
+@media (min-width: 901px) {
+  .portfolio-about .portfolio-about__hero { align-items: stretch; }
+  .portfolio-about .portfolio-about__portrait-card { display: flex; flex-direction: column; height: 100%; }
+  .portfolio-about .portfolio-about__portrait-frame { aspect-ratio: auto; flex: 1; min-height: 360px; }
+  .portfolio-about .portfolio-about__portrait-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .portfolio-about .portfolio-about__intro { display: flex; flex-direction: column; }
+  .portfolio-about .portfolio-about__facts { margin-top: auto; }
+}
 
 /* About portrait: hover lift, teal ring, slow zoom and a light sweep */
 .portfolio-about .portfolio-about__portrait-card {
@@ -636,7 +645,6 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
   background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
   transform: translateX(-120%);
 }
-.portfolio-about .portfolio-about__portrait-meta strong { transition: color 0.3s ease; }
 @media (hover: hover) {
   .portfolio-about .portfolio-about__portrait-card:hover {
     transform: translateY(-6px);
@@ -651,7 +659,6 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
     transform: translateX(120%);
     transition: transform 0.9s ease;
   }
-  .portfolio-about .portfolio-about__portrait-card:hover .portfolio-about__portrait-meta strong { color: #0f766e; }
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-about .portfolio-about__portrait-card,
