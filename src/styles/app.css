@@ -906,3 +906,6 @@ html[data-color-mode='dark'] .tech-band__item:hover { color: #4fd8b6; }
 
 /* Process: the last step has nothing below it, so its connector would run into the skills line */
 #process .Process-module__KP7vuW__step:last-child .Process-module__KP7vuW__link { display: none; }
+
+/* Phone menu: ten entries, so a smaller headline size keeps them all on screen */
+.Header-module__R7PPWG__menuLink { font-size: clamp(18px, 5.4vw, 26px) !important; line-height: 1.2 !important; min-height: 38px; padding: 4px 0 !important; }

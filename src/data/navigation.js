@@ -7,15 +7,6 @@ export const headerLinks = [
   { label: { vi: 'Liên hệ', en: 'Contact' }, href: '/#contact' },
 ];
 
-export const drawerLinks = [
-  { label: { vi: 'Trang chủ', en: 'Home' }, href: '/#hero' },
-  ...headerLinks.slice(0, 4),
-  { label: { vi: 'Chứng chỉ', en: 'Certifications' }, href: '/#research' },
-  { label: { vi: 'Quy trình', en: 'Process' }, href: '/#process' },
-  { label: { vi: 'Hỏi đáp', en: 'FAQ' }, href: '/#faq' },
-  headerLinks[4],
-];
-
 /** Quick menu next to the section dial. `id` = home section, `href` = other page. */
 export const quickMenu = [
   { label: { vi: 'Trang chủ', en: 'Home' }, id: 'hero' },
@@ -29,6 +20,9 @@ export const quickMenu = [
   { label: { vi: 'Hỏi đáp', en: 'FAQ' }, id: 'faq' },
   { label: { vi: 'Liên hệ', en: 'Contact' }, id: 'contact' },
 ];
+
+/** Phone menu: the same entries as the quick menu, as links. */
+export const drawerLinks = quickMenu.map((item) => ({ label: item.label, href: item.href ?? `/#${item.id}` }));
 
 /** Label shown on the section dial for each home section id. */
 export const sectionLabels = {
