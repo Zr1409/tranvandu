@@ -697,6 +697,22 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
   padding-bottom: var(--section-gap) !important;
 }
 
+/* ===== Hero: email and phone sit on the top line, in place of the name ===== */
+.hero-pf-meta--top .hero-pf-contact--inline {
+  position: static; display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 20px;
+  font-family: var(--font-text); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap;
+}
+.hero-pf-meta--top .hero-pf-contact--inline a { min-height: 32px; }
+.hero-pf-meta--top .hero-pf-rule { min-width: 24px; }
+@media (max-width: 780px) {
+  .hero-pf-meta--top .hero-pf-contact--inline { font-size: 12px; gap: 10px; }
+  .hero-pf-meta--top .hero-pf-contact--inline a:first-child::after { margin-left: 10px; }
+}
+@media (max-width: 380px) {
+  .hero-pf-meta--top .hero-pf-contact--inline { font-size: 11px; gap: 8px; }
+  .hero-pf-meta--top .hero-pf-contact--inline a:first-child::after { margin-left: 8px; }
+}
+
 /* ===== Hero: call-to-action row, same style as the Profile actions, plus "Download CV" ===== */
 .hero-cta {
   position: absolute; top: 74%; left: var(--cover-edge); pointer-events: auto;

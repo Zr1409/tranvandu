@@ -74,13 +74,12 @@ export default function HeroSection() {
 
               <div className="Hero-module__23tpTW__word hero-pf-poster" data-hero-part="word">
                 <div className="hero-pf-meta hero-pf-meta--top" data-hero-part="pf-meta">
-                  <span>TRẦN VĂN ĐỦ</span>
+                  <span className="hero-pf-contact hero-pf-contact--inline">
+                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                    <a href="tel:84358768117">{profile.phone}</a>
+                  </span>
                   <i className="hero-pf-rule" aria-hidden="true" />
                   <span>2026</span>
-                </div>
-                <div className="hero-pf-contact" data-hero-part="pf-meta">
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                  <a href="tel:84358768117">{profile.phone}</a>
                 </div>
                 <div className="hero-pf-title" data-hero-part="word-full" aria-hidden="true">
                   <span className="hero-pf-letter-p">P</span>
