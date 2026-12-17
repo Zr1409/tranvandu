@@ -84,13 +84,13 @@ src/
   sections/                 Home page sections
   components/
     layout/                 Header, footer, brand, section dial, progress line
-    hero/                   Retro computer illustration
+    hero/                   Frontend / Backend / Database stack illustration
     process/                Work process ring
     projects/               Project cards and previews
     detail/                 Project detail blocks: identity, gallery, lightbox
     tools/                  Tool cards and icons
     ui/                     Shared buttons, chips and icons
-  hooks/                    Scroll, reveal, marquee, process and clock effects
+  hooks/                    Scroll, reveal, process and clock effects
   lib/scroll.js             Smooth scrolling (Lenis)
   styles/
     site.css                Base styles
