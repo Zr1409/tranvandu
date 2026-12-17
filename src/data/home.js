@@ -7,15 +7,6 @@ export const heroLayers = [
   { name: 'MySQL & SQL Server', short: 'Database' },
 ];
 
-/** Words in the scrolling marquee under the hero. */
-export const skillsBand = [
-  'React & TypeScript',
-  'Spring Boot',
-  'Docker & Git',
-  'MySQL & SQL Server',
-  'REST API & JWT',
-];
-
 /** About: short facts next to the bio. */
 export const aboutFacts = [
   { term: 'HCMUTE', value: { vi: 'Phát triển Phần mềm, GPA 3.63', en: 'Software Development, GPA 3.63' } },
