@@ -1,11 +1,10 @@
 /** Content of the home page sections. Text is bilingual: { vi, en } (a plain string is the same in both). */
 
-/** Hero: the four labels that fly out of the retro computer while scrolling. */
+/** Hero: one label per layer of the Frontend / Backend / Database stack, shown while scrolling. */
 export const heroLayers = [
-  { name: 'Java & Spring Boot', short: 'Spring Boot' },
-  { name: 'React Frontend', short: 'React & TypeScript' },
-  { name: 'MySQL & JUnit', short: 'MySQL & JUnit' },
-  { name: 'REST API & JWT', short: 'REST API & JWT' },
+  { name: 'React & TypeScript', short: 'Frontend' },
+  { name: 'Java Spring Boot & REST API', short: 'Backend' },
+  { name: 'MySQL & SQL Server', short: 'Database' },
 ];
 
 /** Words in the scrolling marquee under the hero. */

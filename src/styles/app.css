@@ -690,5 +690,29 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
   padding-bottom: var(--section-gap) !important;
 }
 
+/* ===== Hero: call-to-action row, same style as the Profile actions, plus "Download CV" ===== */
+.hero-cta {
+  position: absolute; top: 74%; left: var(--cover-edge); pointer-events: auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;
+  font-family: var(--font-text);
+}
+.hero-cta .portfolio-about__link { font-size: 15px; }
+/* Download CV: same look as GitHub / LinkedIn; its arrow turns to point down on hover */
+.hero-cta a.hero-cta__cv:is(:hover, :focus-visible) svg.Button-module__ByLyja__icon { transform: rotate(135deg); }
+@media (max-height: 650px) and (min-width: 781px) { .hero-cta { top: 71%; } }
+@media (max-width: 780px) {
+  .hero-cta { top: auto; bottom: 11%; right: var(--cover-edge); gap: 14px 20px; }
+  .hero-cta .portfolio-about__link { font-size: 14px; }
+}
+
+/* ===== Hero: Frontend / Backend / Database stack (replaces the retro computer) ===== */
+.hero-stack-svg { filter: drop-shadow(0 16px 22px rgb(7 52 46 / 16%)); }
+.hero-stack-svg .hs-callout text { paint-order: stroke; stroke: #f4faf8; stroke-width: 3px; }
+
+html[data-color-mode='dark'] .hero-stack-svg .hs-callout text { fill: #9ff0da; stroke: #0d1d1b; }
+html[data-color-mode='dark'] .hero-stack-svg .hs-callout path { stroke: #4fd8b6; }
+html[data-color-mode='dark'] .hero-stack-svg .hs-callout circle { fill: #4fd8b6; stroke: #0d1d1b; }
+@media (max-width: 600px) { .hero-stack-svg { transform: translateY(-22px) !important; } }
+@media (min-width: 601px) and (max-width: 780px) { .hero-stack-svg .hs-callout { display: none; } }
 /* Contact form: hidden field that only bots fill in */
 .portfolio-contact__trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

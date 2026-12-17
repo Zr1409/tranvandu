@@ -3,8 +3,9 @@ import { useLanguage } from '../i18n/LanguageContext.jsx';
 import useHeroScroll from '../hooks/useHeroScroll.js';
 import profile from '../data/profile.js';
 import { heroLayers } from '../data/home.js';
-import RetroComputer from '../components/hero/RetroComputer.jsx';
+import StackIllustration from '../components/hero/StackIllustration.jsx';
 import Button from '../components/ui/Button.jsx';
+import { ArrowIcon } from '../components/ui/Icons.jsx';
 
 /** Ratios used by the hero CSS to size the poster lettering and the computer. */
 const SCENE_VARS = {
@@ -26,7 +27,7 @@ const SCENE_VARS = {
   '--mirror-band': '0.3',
 };
 
-/** Opening scene: "PORTFOLIO." poster with the retro computer, animated while scrolling. */
+/** Opening scene: "PORTFOLIO." poster with the Frontend / Backend / Database stack, animated while scrolling. */
 export default function HeroSection() {
   const { t, lang } = useLanguage();
   const ref = useRef(null);
@@ -67,7 +68,7 @@ export default function HeroSection() {
               <div className="Hero-module__23tpTW__near">
                 <div className="Hero-module__23tpTW__object" data-hero-part="object" aria-hidden="true">
                   <div className="Hero-module__23tpTW__glow" />
-                  <RetroComputer />
+                  <StackIllustration />
                 </div>
               </div>
 
@@ -90,10 +91,18 @@ export default function HeroSection() {
                     LIO<span className="hero-pf-period">.</span>
                   </span>
                 </div>
-                <div className="hero-pf-intro" data-hero-part="pf-meta">
-                  <p>Fullstack developer, Java Spring Boot &amp; React</p>
-                  <a href="#projects">
-                    {t({ vi: 'Xem dự án', en: 'View projects' })} <span className="hover-arrow" aria-hidden="true">↗</span>
+                <div className="hero-cta" data-hero-part="pf-meta">
+                  <Button href="#contact" size="sm">
+                    {t({ vi: 'Liên hệ ngay', en: 'Get in touch' })}
+                  </Button>
+                  <a className="portfolio-about__link" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                    GitHub <ArrowIcon className="Button-module__ByLyja__icon" />
+                  </a>
+                  <a className="portfolio-about__link" href={profile.linkedinUrl} target="_blank" rel="noreferrer">
+                    LinkedIn <ArrowIcon className="Button-module__ByLyja__icon" />
+                  </a>
+                  <a className="portfolio-about__link hero-cta__cv" href={profile.cvUrl} download>
+                    {t({ vi: 'Tải CV', en: 'Download CV' })} <ArrowIcon className="Button-module__ByLyja__icon" />
                   </a>
                 </div>
                 <div className="hero-pf-meta hero-pf-meta--bot" data-hero-part="pf-meta">
