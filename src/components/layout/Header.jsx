@@ -71,6 +71,13 @@ export default function Header({ surface }) {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  // The Menu button in the top-right control pill opens this menu on phones.
+  useEffect(() => {
+    const open = () => setMenuOpen(true);
+    window.addEventListener('site-menu:open', open);
+    return () => window.removeEventListener('site-menu:open', open);
+  }, []);
+
   // The drawer uses the native Popover API.
   useEffect(() => {
     const menu = menuRef.current;

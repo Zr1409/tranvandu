@@ -170,7 +170,11 @@ export default function SectionDial() {
         <button
           type="button"
           className={`arc-ctrl-btn arc-menu-btn ${menuOpen ? 'is-open' : ''}`}
-          onClick={() => setMenuOpen((o) => !o)}
+          onClick={() => {
+            // Phones use the full-screen menu from the header instead of the popover.
+            if (window.matchMedia('(max-width: 780px)').matches) window.dispatchEvent(new Event('site-menu:open'));
+            else setMenuOpen((o) => !o);
+          }}
           aria-expanded={menuOpen}
         >
           {menuOpen ? <CloseIcon /> : <MenuIcon />} <span>Menu</span>
