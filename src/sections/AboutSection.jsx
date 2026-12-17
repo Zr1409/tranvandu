@@ -7,22 +7,10 @@ const timelineGroups = [
   {
     kind: 'education',
     label: { vi: 'Học vấn', en: 'Education' },
-    icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m2 9 10-5 10 5-10 5z" />
-        <path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" />
-      </svg>
-    ),
   },
   {
     kind: 'experience',
     label: { vi: 'Kinh nghiệm', en: 'Experience' },
-    icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="7" width="18" height="13" rx="2" />
-        <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18" />
-      </svg>
-    ),
   },
 ];
 
@@ -93,7 +81,6 @@ export default function AboutSection() {
             return (
               <div key={group.kind} className={`edu-group edu-group--${group.kind}`}>
                 <h3 className="edu-group__label">
-                  <span className="edu-group__icon" aria-hidden="true">{group.icon}</span>
                   {t(group.label)}
                   <span className="edu-group__count" aria-hidden="true">{String(items.length).padStart(2, '0')}</span>
                 </h3>
