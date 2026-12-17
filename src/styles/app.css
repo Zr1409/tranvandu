@@ -237,89 +237,119 @@ html[data-color-mode] .tool-detail {
    Keep the mint surface and its foreground colours local to the diagram.
    ------------------------------------------------------------------ */
 #process [data-flow='panel'] {
-  --pv-bg: #f3faf7;
-  --pv-ink: #0b4a44;
-  --pv-teal: #10675f;
-  --pv-done: #118374;
+  --pv-bg: var(--page-bg);
+  --pv-ink: var(--page-text);
+  --pv-teal: #0f766e;
+  --pv-done: #1fae93;
+  --pv-text: var(--page-text);
+  --pv-num: #0f766e;
+  --pv-faint: rgb(15 118 110 / 0.3);
   --surface-muted: var(--pv-teal);
   --color-volt: var(--pv-done);
   --color-volt-light: var(--pv-done);
   color: var(--pv-ink);
-  background: linear-gradient(145deg, rgb(255 255 255 / 0.6), transparent 60%, rgb(33 165 139 / 0.04)), var(--pv-bg);
-  box-shadow: inset 0 0 0 1px rgb(15 118 110 / 0.1);
+  background: var(--page-bg);
+  box-shadow: inset 0 0 0 1px var(--page-line);
 }
 html[data-color-mode='dark'] #process [data-flow='panel'] {
-  --pv-bg: #e6f5f0;
+  --pv-teal: #8fdcc9;
+  --pv-done: #4fd8b6;
+  --pv-num: #5fe3c3;
+  --pv-faint: rgb(143 220 201 / 0.3);
 }
-#process .Process-module__KP7vuW__track { background-color: rgb(15 118 110 / 0.22); }
-#process [data-flow='dot'][data-state='todo'] { background-color: var(--pv-bg); border-color: rgb(15 118 110 / 0.42); }
+#process .Process-module__KP7vuW__track { background-color: var(--pv-faint); }
+#process [data-flow='dot'][data-state='todo'] { background-color: var(--pv-bg); border-color: var(--pv-faint); }
+#process [data-flow='dot']:not([data-state='todo']) { box-shadow: 0 0 10px rgb(79 216 182 / 0.7); }
 .process-visual {
-  --pv-line: #0f766e;
-  --pv-acc: #1fae93;
-  --pv-wash: #d4f3ea;
+  --pv-line: #bff5e6;
+  --pv-acc: #2cc5a8;
+  --pv-wash: rgb(143 220 201 / 0.16);
   position: absolute; inset: 3% 3%; width: 94%; height: 94%; overflow: visible;
 }
 
-/* rings */
-.process-visual .pv-orbit { fill: none; stroke: rgb(15 118 110 / 0.22); stroke-width: 1.4; stroke-dasharray: 1 7; stroke-linecap: round; transform-box: view-box; transform-origin: 260px 222px; animation: pv-spin 80s linear infinite; }
-.process-visual .pv-track { fill: none; stroke: rgb(15 118 110 / 0.28); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+/* ambient light, outer orbit and track */
+.process-visual .pv-ambient { opacity: 0.4; animation: pv-breathe-soft 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.process-visual .pv-orbit-g { transform-box: view-box; transform-origin: 260px 222px; animation: pv-spin 90s linear infinite; }
+.process-visual .pv-orbit { fill: none; stroke: var(--pv-faint); stroke-width: 1.3; stroke-dasharray: 5 7; }
+.process-visual .pv-spark { fill: #7ff0d6; filter: drop-shadow(0 0 4px #4fd8b6); animation: pv-twinkle 3s ease-in-out infinite; }
+.process-visual .pv-track { fill: none; stroke: var(--pv-faint); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; }
 
-/* layered centre disc */
-.process-visual .pv-disc--outer { fill: rgb(255 255 255 / 0.32); stroke: rgb(79 216 182 / 0.35); stroke-width: 1; }
-.process-visual .pv-disc--glass { fill: url(#pv-glass); stroke: #ffffff; stroke-width: 2; filter: drop-shadow(0 10px 22px rgb(15 118 110 / 0.16)); }
-.process-visual .pv-disc--core { fill: url(#pv-core); stroke: rgb(15 118 110 / 0.12); stroke-width: 1; filter: drop-shadow(0 6px 14px rgb(15 118 110 / 0.14)); }
+/* glass core */
+.process-visual .pv-ticks { fill: none; stroke: rgb(143 220 201 / 0.4); stroke-width: 7; stroke-dasharray: 0.8 5.2; transform-box: fill-box; transform-origin: center; animation: pv-spin 60s linear infinite reverse; }
+.process-visual .pv-core-glow { fill: none; stroke: #4fd8b6; stroke-width: 12; opacity: 0.5; filter: url(#pv-blur-lg); animation: pv-glow 3.6s ease-in-out infinite; }
+.process-visual .pv-core-ring { fill: none; stroke: #8ff3dc; stroke-width: 2.6; }
+.process-visual .pv-band { fill: url(#pv-band); stroke: rgb(143 220 201 / 0.35); stroke-width: 1; }
+.process-visual .pv-band-line { fill: none; stroke: rgb(143 220 201 / 0.25); stroke-width: 1; }
+.process-visual .pv-sweep { fill: none; stroke: #7ff0d6; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 46 314; opacity: 0.85; filter: drop-shadow(0 0 4px #4fd8b6); transform-box: fill-box; transform-origin: center; animation: pv-spin 7s linear infinite; }
+.process-visual .pv-disc { fill: url(#pv-core); stroke: rgb(191 245 230 / 0.45); stroke-width: 1.5; }
 .process-visual .pv-disc-pulse { fill: none; stroke: #4fd8b6; stroke-width: 1.5; opacity: 0.5; transform-box: fill-box; transform-origin: center; animation: pv-breathe 3.4s ease-in-out infinite; }
-.process-visual .pv-tile { fill: url(#pv-tile); stroke: rgb(15 118 110 / 0.35); stroke-width: 1.5; filter: drop-shadow(0 4px 10px rgb(15 118 110 / 0.18)); }
+.process-visual .pv-disc-shine { fill: rgb(255 255 255 / 0.08); }
+.process-visual .pv-tile { fill: rgb(255 255 255 / 0.07); stroke: rgb(191 245 230 / 0.4); stroke-width: 1.3; filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.35)); }
 
-/* glowing progress arc between nodes */
-.process-visual .pv-seg { fill: none; stroke: var(--pv-acc); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
-.process-visual .pv-seg--glow { stroke: #4fd8b6; stroke-width: 11; opacity: 0.45; filter: url(#pv-blur); }
+/* spokes from the core to each button, with light running outward */
+.process-visual .pv-spoke { stroke: var(--pv-faint); stroke-width: 1.4; }
+.process-visual .pv-spoke-run { stroke: #8ff3dc; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.18 0.82; opacity: 0; filter: drop-shadow(0 0 3px #4fd8b6); animation: pv-run 2.6s linear infinite; transition: opacity 0.5s ease; }
+.process-visual .pv-step:is([data-state='done'], [data-state='active']) .pv-spoke-run { opacity: 0.9; }
+.process-visual .pv-joint { fill: #8ff3dc; filter: drop-shadow(0 0 4px #4fd8b6); }
+
+/* glowing progress arc between buttons */
+.process-visual .pv-seg { fill: none; stroke: #5fe3c3; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+.process-visual .pv-seg--glow { stroke: #4fd8b6; stroke-width: 11; opacity: 0.55; filter: url(#pv-blur); }
 .process-visual .pv-step:is([data-state='done'], [data-state='active']) .pv-seg { stroke-dashoffset: 0; }
 
-/* glass nodes */
-.process-visual .pv-node { fill: url(#pv-node-fill); stroke: rgb(15 118 110 / 0.16); stroke-width: 1; filter: drop-shadow(0 7px 12px rgb(15 118 110 / 0.2)); transition: stroke 0.4s ease, stroke-width 0.4s ease; }
-.process-visual .pv-node-rim { fill: none; stroke: rgb(255 255 255 / 0.95); stroke-width: 1.5; }
-.process-visual .pv-aura { fill: url(#pv-glow); opacity: 0; transition: opacity 0.5s ease; }
-.process-visual .pv-halo { fill: rgb(79 216 182 / 0.12); stroke: #4fd8b6; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 0.4s ease; }
-.process-visual .pv-step[data-state='done'] .pv-node { stroke: rgb(31 174 147 / 0.55); stroke-width: 1.5; }
-.process-visual .pv-step[data-state='active'] .pv-node { fill: url(#pv-node-on); stroke: var(--pv-acc); stroke-width: 2.5; }
+/* metal buttons with a glass face */
+.process-visual .pv-btn { transform-box: fill-box; transform-origin: center; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.process-visual .pv-node-shadow { fill: rgb(6 30 27 / 0.3); filter: url(#pv-blur); }
+.process-visual .pv-node-metal { fill: url(#pv-metal); }
+.process-visual .pv-node { fill: url(#pv-node-glass); transition: opacity 0.5s ease; }
+.process-visual .pv-node-ring { fill: none; stroke: rgb(143 220 201 / 0.25); stroke-width: 1.5; transition: stroke 0.5s ease, stroke-width 0.5s ease; }
+.process-visual .pv-node-shine { fill: rgb(255 255 255 / 0.1); pointer-events: none; }
+.process-visual .pv-aura { fill: url(#pv-glow); opacity: 0; transition: opacity 0.6s ease; }
+.process-visual .pv-halo { fill: none; stroke: #4fd8b6; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity 0.4s ease; }
+.process-visual .pv-step[data-state='done'] .pv-node-ring { stroke: rgb(79 216 182 / 0.6); }
+.process-visual .pv-step[data-state='active'] .pv-node { fill: url(#pv-node-on); }
+.process-visual .pv-step[data-state='active'] .pv-node-ring { stroke: #8ff3dc; stroke-width: 2.4; }
+.process-visual .pv-step[data-state='active'] .pv-btn { transform: scale(1.08); }
 .process-visual .pv-step[data-state='active'] .pv-aura { opacity: 1; }
 .process-visual .pv-step[data-state='active'] .pv-halo { opacity: 1; animation: pv-ping 2.2s ease-out infinite; }
 
-/* two-tone icons */
+/* line icons */
 .process-visual .pv-icon { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .process-visual .pv-i-wash { fill: var(--pv-wash); stroke: var(--pv-line); }
-.process-visual .pv-i-acc { fill: var(--pv-acc); stroke: var(--pv-line); }
-.process-visual .pv-i-paper { fill: #ffffff; stroke: var(--pv-line); }
+.process-visual .pv-i-acc { fill: rgb(44 197 168 / 0.55); stroke: var(--pv-line); }
+.process-visual .pv-i-paper { fill: rgb(20 40 37 / 0.85); stroke: var(--pv-line); }
 .process-visual .pv-i-line { fill: none; stroke: var(--pv-line); }
 .process-visual .pv-i-on { fill: none; stroke: #ffffff; stroke-width: 1.8; }
 .process-visual .pv-i-dot { fill: #ffffff; stroke: none; }
-.process-visual .pv-i-check { fill: none; stroke: var(--pv-acc); stroke-width: 2.4; }
+.process-visual .pv-i-check { fill: none; stroke: #7ff0d6; stroke-width: 2.4; }
 .process-visual .pv-i-handle { fill: none; stroke: var(--pv-line); stroke-width: 3.6; }
 .process-visual .pv-i-teeth { fill: none; stroke: var(--pv-line); stroke-width: 2.6; stroke-dasharray: 2.2 2.2; stroke-linecap: butt; }
-.process-visual .pv-step[data-state='todo'] > g:not(.pv-center) .pv-icon { opacity: 0.82; }
+.process-visual .pv-step[data-state='todo'] > g:not(.pv-center) .pv-icon { opacity: 0.75; }
+.process-visual .pv-step[data-state='active'] .pv-btn .pv-icon { filter: drop-shadow(0 0 4px rgb(127 240 214 / 0.8)); }
 
 /* labels */
-.process-visual .pv-label { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: 0.02em; fill: #0b4a44; opacity: 0.82; paint-order: stroke; stroke: var(--pv-bg, #e4f4ee); stroke-width: 4px; stroke-linejoin: round; transition: opacity 0.4s ease; }
-.process-visual .pv-label__num { fill: var(--pv-line); font-weight: 700; }
-.process-visual .pv-step[data-state='done'] .pv-label { opacity: 0.95; }
+.process-visual .pv-label { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.02em; fill: var(--pv-text); opacity: 0.75; transition: opacity 0.4s ease; }
+.process-visual .pv-label__num { fill: var(--pv-num); font-weight: 700; }
+.process-visual .pv-step[data-state='done'] .pv-label { opacity: 0.9; }
 .process-visual .pv-step[data-state='active'] .pv-label { opacity: 1; font-weight: 700; }
 
 /* big icon in the centre for the current step */
-.process-visual .pv-center { opacity: 0; transition: opacity 0.3s ease; }
-.process-visual .pv-center .pv-icon { transform-box: fill-box; transform-origin: center; transform: scale(0.92); transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1); }
-.process-visual .pv-center-num { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; fill: #0b4a44; }
+.process-visual .pv-center { opacity: 0; transition: opacity 0.4s ease; }
+.process-visual .pv-center .pv-icon { transform-box: fill-box; transform-origin: center; transform: scale(0.85) translateY(4px); filter: drop-shadow(0 0 6px rgb(127 240 214 / 0.55)); transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1); }
+.process-visual .pv-center-num { font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; fill: #e8fbf6; }
 .process-visual .pv-step[data-state='active'] .pv-center { opacity: 1; }
 .process-visual .pv-step[data-state='active'] .pv-center .pv-icon { transform: none; }
 
 @keyframes pv-spin { to { transform: rotate(360deg); } }
-@keyframes pv-breathe { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.05); opacity: 0.15; } }
-@keyframes pv-ping { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes pv-breathe { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.06); opacity: 0.1; } }
+@keyframes pv-breathe-soft { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.7; } }
+@keyframes pv-glow { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.75; } }
+@keyframes pv-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes pv-run { from { stroke-dashoffset: 0.18; } to { stroke-dashoffset: -0.82; } }
+@keyframes pv-ping { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .process-visual .pv-orbit,
-  .process-visual .pv-disc-pulse,
-  .process-visual .pv-halo { animation: none !important; }
+  .process-visual :is(.pv-ambient, .pv-orbit-g, .pv-spark, .pv-ticks, .pv-core-glow, .pv-sweep, .pv-disc-pulse, .pv-spoke-run, .pv-halo) { animation: none !important; }
   .process-visual .pv-center .pv-icon { transform: none; }
 }
 
@@ -873,3 +903,4 @@ html[data-color-mode='dark'] .tech-band__item:hover { color: #4fd8b6; }
     transform: translate(0, calc(38.5vh - 181px - 0.57 * var(--stack-w))) !important;
   }
 }
+

@@ -1,21 +1,24 @@
 /**
  * Process panel visual: the six steps (Brief → Handover) sit on a ring like a
- * clock. Each step is a glossy glass node with a two-tone icon; while the reader
- * scrolls, a glowing arc fills from step to step, the current node lights up and
- * its icon appears large in the layered centre disc.
+ * clock, drawn as dark metal buttons with glass faces around a glowing glass core.
+ * While the reader scrolls, a teal arc fills from step to step, the current button
+ * lights up and its icon appears large in the centre disc. Ambient motion: the
+ * outer orbit and tick ring turn slowly, light pulses run along the spokes and
+ * the core breathes.
  *
  * Each step is one <g data-flow="layer">: useProcessFlow sets data-state on it
  * (todo / active / done) and CSS in app.css (".process-visual") does the rest.
  * Motion stops under prefers-reduced-motion.
  */
 const C = { x: 260, y: 222 }; // ring centre
-const R = 124; // ring radius
+const R = 132; // ring radius
 const NODE_R = 29;
+const CORE_R = 100; // bright ring around the centre disc
 
 const angleOf = (i) => ((-90 + i * 60) * Math.PI) / 180;
-const pos = (i, offset = 0) => ({
-  x: C.x + R * Math.cos(angleOf(i) + offset),
-  y: C.y + R * Math.sin(angleOf(i) + offset),
+const pos = (i, offset = 0, r = R) => ({
+  x: C.x + r * Math.cos(angleOf(i) + offset),
+  y: C.y + r * Math.sin(angleOf(i) + offset),
 });
 
 /**
@@ -82,14 +85,21 @@ function Step({ index, label }) {
   const from = pos(index - 1, edge);
   const to = index === ICONS.length - 1 ? pos(0, -edge) : node;
   const arc = index > 0 ? `M ${from.x} ${from.y} A ${R} ${R} 0 0 1 ${to.x} ${to.y}` : null;
+  // Spoke from the core ring out to the button.
+  const s0 = pos(index, 0, CORE_R + 4);
+  const s1 = pos(index, 0, R - NODE_R - 4);
   // Label sits outside the ring: above the top node, below the bottom one, beside the others.
   const side = index === 1 || index === 2 ? 1 : index === 4 || index === 5 ? -1 : 0;
-  const labelX = side === 0 ? node.x : node.x + side * (NODE_R + 11);
-  const labelY = index === 0 ? node.y - NODE_R - 13 : index === 3 ? node.y + NODE_R + 22 : node.y + 4;
+  const labelX = side === 0 ? node.x : node.x + side * (NODE_R + 14);
+  const labelY = index === 0 ? node.y - NODE_R - 16 : index === 3 ? node.y + NODE_R + 26 : node.y + 5;
   const anchor = side === 1 ? 'start' : side === -1 ? 'end' : 'middle';
 
   return (
     <g className="pv-step" data-flow="layer" data-state="todo">
+      <line className="pv-spoke" x1={s0.x} y1={s0.y} x2={s1.x} y2={s1.y} />
+      <line className="pv-spoke-run" x1={s0.x} y1={s0.y} x2={s1.x} y2={s1.y} pathLength="1" style={{ animationDelay: `${index * -0.45}s` }} />
+      <circle className="pv-joint" cx={s0.x} cy={s0.y} r="3" />
+
       {arc && (
         <>
           <path className="pv-seg pv-seg--glow" d={arc} pathLength="1" />
@@ -97,12 +107,17 @@ function Step({ index, label }) {
         </>
       )}
 
-      <circle className="pv-aura" cx={node.x} cy={node.y} r={NODE_R + 16} />
+      <circle className="pv-aura" cx={node.x} cy={node.y} r={NODE_R + 22} />
       <circle className="pv-halo" cx={node.x} cy={node.y} r={NODE_R + 6} />
-      <circle className="pv-node" cx={node.x} cy={node.y} r={NODE_R} />
-      <circle className="pv-node-rim" cx={node.x} cy={node.y} r={NODE_R - 3} />
-      <g transform={`translate(${node.x - 19.5} ${node.y - 19.5}) scale(1.22)`}>
-        <g className="pv-icon">{ICONS[index]}</g>
+      <g className="pv-btn">
+        <circle className="pv-node-shadow" cx={node.x} cy={node.y + 5} r={NODE_R + 2} />
+        <circle className="pv-node-metal" cx={node.x} cy={node.y} r={NODE_R + 3} />
+        <circle className="pv-node" cx={node.x} cy={node.y} r={NODE_R - 2} />
+        <circle className="pv-node-ring" cx={node.x} cy={node.y} r={NODE_R - 2} />
+        <ellipse className="pv-node-shine" cx={node.x} cy={node.y - NODE_R * 0.45} rx={NODE_R * 0.62} ry={NODE_R * 0.3} />
+        <g transform={`translate(${node.x - 19.5} ${node.y - 19.5}) scale(1.22)`}>
+          <g className="pv-icon">{ICONS[index]}</g>
+        </g>
       </g>
       <text className="pv-label" x={labelX} y={labelY} textAnchor={anchor}>
         <tspan className="pv-label__num">{number}</tspan> {label}
@@ -110,10 +125,10 @@ function Step({ index, label }) {
 
       {/* large icon shown in the centre while this step is active */}
       <g className="pv-center">
-        <g transform={`translate(${C.x - 22} ${C.y - 44}) scale(1.375)`}>
+        <g transform={`translate(${C.x - 22} ${C.y - 48}) scale(1.375)`}>
           <g className="pv-icon">{ICONS[index]}</g>
         </g>
-        <text className="pv-center-num" x={C.x} y={C.y + 34} textAnchor="middle">
+        <text className="pv-center-num" x={C.x} y={C.y + 38} textAnchor="middle">
           {number} / 06
         </text>
       </g>
@@ -122,54 +137,71 @@ function Step({ index, label }) {
 }
 
 export default function ProcessVisual({ labels }) {
+  // Six small lights on the outer orbit, half-way between the buttons.
+  const sparks = Array.from({ length: 6 }, (_, i) => pos(i, Math.PI / 6, R + 44));
   return (
-    <svg className="process-visual" viewBox="0 0 520 444" role="img" aria-label="Six project steps on a ring">
+    <svg className="process-visual" viewBox="-12 -6 572 456" role="img" aria-label="Six project steps on a ring">
       <defs>
-        <radialGradient id="pv-node-fill" cx="0.35" cy="0.28" r="0.85">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.7" stopColor="#f2faf7" />
-          <stop offset="1" stopColor="#dcf1ea" />
-        </radialGradient>
-        <radialGradient id="pv-node-on" cx="0.35" cy="0.28" r="0.85">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.65" stopColor="#e3f8f1" />
-          <stop offset="1" stopColor="#b5eedd" />
-        </radialGradient>
-        <radialGradient id="pv-core" cx="0.4" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.75" stopColor="#f1faf7" />
-          <stop offset="1" stopColor="#d9f1e9" />
-        </radialGradient>
-        <radialGradient id="pv-glass" cx="0.5" cy="0.35" r="0.65">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#c9efe3" stopOpacity="0.55" />
-        </radialGradient>
         <radialGradient id="pv-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#4fd8b6" stopOpacity="0.4" />
+          <stop offset="0" stopColor="#4fd8b6" stopOpacity="0.45" />
           <stop offset="1" stopColor="#4fd8b6" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="pv-tile" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#d4f3e9" />
+        <linearGradient id="pv-metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c3cfcc" />
+          <stop offset="0.35" stopColor="#5d6b68" />
+          <stop offset="0.7" stopColor="#2a3432" />
+          <stop offset="1" stopColor="#7d8b88" />
         </linearGradient>
-        <filter id="pv-blur" x="-20%" y="-20%" width="140%" height="140%">
+        <radialGradient id="pv-node-glass" cx="0.4" cy="0.3" r="0.85">
+          <stop offset="0" stopColor="#4b625e" />
+          <stop offset="0.6" stopColor="#25322f" />
+          <stop offset="1" stopColor="#151d1c" />
+        </radialGradient>
+        <radialGradient id="pv-node-on" cx="0.45" cy="0.35" r="0.85">
+          <stop offset="0" stopColor="#5fe3c3" stopOpacity="0.55" />
+          <stop offset="0.6" stopColor="#1d5a51" />
+          <stop offset="1" stopColor="#10302c" />
+        </radialGradient>
+        <radialGradient id="pv-core" cx="0.5" cy="0.4" r="0.7">
+          <stop offset="0" stopColor="#8ff3dc" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#2c7c70" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#0c2724" stopOpacity="0.95" />
+        </radialGradient>
+        <linearGradient id="pv-band" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3f5450" />
+          <stop offset="1" stopColor="#141c1b" />
+        </linearGradient>
+        <filter id="pv-blur" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+        <filter id="pv-blur-lg" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="8" />
         </filter>
       </defs>
 
-      {/* soft mint glow behind everything */}
-      <circle cx={C.x} cy={C.y} r="210" fill="url(#pv-glow)" opacity="0.3" />
+      {/* soft teal light behind everything */}
+      <circle className="pv-ambient" cx={C.x} cy={C.y} r="215" fill="url(#pv-glow)" />
 
-      {/* faint outer dotted orbit and the dotted track the steps sit on */}
-      <circle className="pv-orbit" cx={C.x} cy={C.y} r={R + 44} />
+      {/* outer dashed orbit with its small lights, and the track the steps sit on */}
+      <g className="pv-orbit-g">
+        <circle className="pv-orbit" cx={C.x} cy={C.y} r={R + 44} />
+        {sparks.map((p, i) => (
+          <circle key={i} className="pv-spark" cx={p.x} cy={p.y} r="2.6" style={{ animationDelay: `${i * 0.5}s` }} />
+        ))}
+      </g>
       <circle className="pv-track" cx={C.x} cy={C.y} r={R} />
 
-      {/* layered centre disc */}
-      <circle className="pv-disc pv-disc--outer" cx={C.x} cy={C.y} r="98" />
-      <circle className="pv-disc pv-disc--glass" cx={C.x} cy={C.y} r="82" />
-      <circle className="pv-disc-pulse" cx={C.x} cy={C.y} r="74" />
-      <circle className="pv-disc pv-disc--core" cx={C.x} cy={C.y} r="66" />
-      <rect className="pv-tile" x={C.x - 30} y={C.y - 52} width="60" height="60" rx="15" />
+      {/* glass core: tick ring, glowing ring, dark band, glass disc and a slow light sweep */}
+      <circle className="pv-ticks" cx={C.x} cy={C.y} r={CORE_R + 12} pathLength="360" />
+      <circle className="pv-core-glow" cx={C.x} cy={C.y} r={CORE_R} />
+      <circle className="pv-core-ring" cx={C.x} cy={C.y} r={CORE_R} />
+      <circle className="pv-band" cx={C.x} cy={C.y} r={CORE_R - 4} />
+      <circle className="pv-band-line" cx={C.x} cy={C.y} r={CORE_R - 14} />
+      <circle className="pv-sweep" cx={C.x} cy={C.y} r={CORE_R - 9} pathLength="360" />
+      <circle className="pv-disc" cx={C.x} cy={C.y} r={CORE_R - 20} />
+      <circle className="pv-disc-pulse" cx={C.x} cy={C.y} r={CORE_R - 20} />
+      <ellipse className="pv-disc-shine" cx={C.x} cy={C.y - 44} rx="52" ry="20" />
+      <rect className="pv-tile" x={C.x - 32} y={C.y - 58} width="64" height="64" rx="16" />
 
       {labels.map((label, index) => (
         <Step key={label} index={index} label={label} />
