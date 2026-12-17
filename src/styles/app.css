@@ -904,3 +904,5 @@ html[data-color-mode='dark'] .tech-band__item:hover { color: #4fd8b6; }
   }
 }
 
+/* Process: the last step has nothing below it, so its connector would run into the skills line */
+#process .Process-module__KP7vuW__step:last-child .Process-module__KP7vuW__link { display: none; }
