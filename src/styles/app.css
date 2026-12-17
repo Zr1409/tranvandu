@@ -728,9 +728,44 @@ html [data-variant] .arc-controls[data-tone] .arc-ctrl-btn:focus-visible { outli
   .hero-cta .portfolio-about__link { font-size: 14px; }
 }
 
-/* ===== Hero: Frontend / Backend / Database stack (replaces the retro computer) ===== */
-.hero-stack-svg { filter: drop-shadow(0 16px 22px rgb(7 52 46 / 16%)); }
-.hero-stack-svg .hs-callout text { paint-order: stroke; stroke: #f4faf8; stroke-width: 3px; }
+/* ===== Hero: ring stack (Frontend / Backend / Database), with its animations ===== */
+.hero-stack-svg { filter: drop-shadow(0 16px 22px rgb(7 52 46 / 16%)); overflow: visible; }
+/* Desktop: the stack grows with the width, so cap it by the height too; spread apart it must still fit on screen */
+@media (min-width: 601px) { .hero-stack-svg { max-width: 52vh; } }
+/* Pipes stretch with the scroll "explode" so they stay attached to the rings above and below */
+.hero-stack-svg .hs-pipes { transform-box: view-box; will-change: transform; transition: transform .06s linear; }
+.hero-stack-svg .hs-pipes--top {
+  transform-origin: 0 122px;
+  transform: translateY(calc(-58px * var(--explode, 0))) scaleY(calc(1 + 0.419 * var(--explode, 0)));
+}
+.hero-stack-svg .hs-pipes--low {
+  transform-origin: 0 260px;
+  transform: translateY(calc(-14px * var(--explode, 0))) scaleY(calc(1 + 0.952 * var(--explode, 0)));
+}
+.hero-stack-svg .hs-spin { animation: hs-dash 14s linear infinite; }
+.hero-stack-svg .hs-spin--rev { animation-direction: reverse; animation-duration: 22s; }
+.hero-stack-svg .hs-sheen { animation: hs-dash 5s linear infinite; }
+.hero-stack-svg .hs-run { animation: hs-run 2.4s linear infinite; }
+.hero-stack-svg .hs-run--slow { animation-duration: 4.5s; animation-direction: reverse; }
+.hero-stack-svg .hs-flow { animation: hs-run 1.6s linear infinite; }
+.hero-stack-svg .hs-pulse { animation: hs-pulse 2.2s linear infinite; }
+.hero-stack-svg .hs-fan { transform-box: fill-box; transform-origin: center; animation: hs-rotate 0.9s linear infinite; }
+.hero-stack-svg .hs-blink { animation: hs-blink 2.1s steps(1, end) infinite; }
+.hero-stack-svg .hs-breathe { animation: hs-breathe 2.6s ease-in-out infinite; }
+.hero-stack-svg .hs-beam { animation: hs-beam 2.6s ease-in-out infinite; }
+.hero-stack-svg .hs-holo { animation: hs-float 4s ease-in-out infinite, hs-flicker 6s linear infinite; }
+@keyframes hs-dash { to { stroke-dashoffset: -360; } }
+@keyframes hs-run { to { stroke-dashoffset: -100; } }
+@keyframes hs-pulse { from { stroke-dashoffset: 14; } to { stroke-dashoffset: -100; } }
+@keyframes hs-rotate { to { transform: rotate(360deg); } }
+@keyframes hs-blink { 0%, 100% { opacity: 1; } 45% { opacity: 0.2; } 70% { opacity: 1; } }
+@keyframes hs-breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@keyframes hs-beam { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
+@keyframes hs-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes hs-flicker { 0%, 46%, 50%, 100% { opacity: 1; } 47% { opacity: 0.55; } 49% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-stack-svg :is(.hs-spin, .hs-sheen, .hs-run, .hs-flow, .hs-pulse, .hs-fan, .hs-blink, .hs-breathe, .hs-beam, .hs-holo) { animation: none; }
+}
 
 /* ===== Tech stack band under the hero (replaces the scrolling text) ===== */
 .tech-band {
@@ -770,10 +805,27 @@ html[data-color-mode='dark'] .tech-band__item:hover { color: #4fd8b6; }
   .tech-band__track > .tech-band__list { flex-wrap: wrap; justify-content: center; row-gap: 14px; }
   .tech-band__viewport { -webkit-mask-image: none; mask-image: none; }
 }
-html[data-color-mode='dark'] .hero-stack-svg .hs-callout text { fill: #9ff0da; stroke: #0d1d1b; }
-html[data-color-mode='dark'] .hero-stack-svg .hs-callout path { stroke: #4fd8b6; }
-html[data-color-mode='dark'] .hero-stack-svg .hs-callout circle { fill: #4fd8b6; stroke: #0d1d1b; }
-@media (max-width: 600px) { .hero-stack-svg { transform: translateY(-22px) !important; } }
-@media (min-width: 601px) and (max-width: 780px) { .hero-stack-svg .hs-callout { display: none; } }
+/* Phones: a smaller ring stack pushed to the right, between the PORTFOLIO title and the buttons */
+@media (max-width: 600px) {
+  /* size follows the screen height; right edge 14px from the side, bottom just above the buttons */
+  .hero-stack-svg {
+    --stack-w: min(240px, 31vh);
+    width: var(--stack-w) !important;
+    transform: translate(calc(50vw - 14px - 0.5 * var(--stack-w)), calc(38.5vh - 181px - 0.57 * var(--stack-w))) !important;
+  }
+}
 /* Contact form: hidden field that only bots fill in */
 .portfolio-contact__trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* Phones: the rings already carry FRONTEND / BACKEND / DATABASE plates, so the extra scroll labels are hidden */
+@media (max-width: 780px) {
+  .hero-stack-stage ~ * .Hero-module__23tpTW__layer,
+  [data-hero-part="scene"] .Hero-module__23tpTW__layer { display: none !important; }
+}
+/* Phones: once the poster text fades out while scrolling, the ring stack glides back to the centre */
+@media (max-width: 600px) {
+  .hero-stack-svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  [data-phase="scene"] .hero-stack-svg {
+    transform: translate(0, calc(38.5vh - 181px - 0.57 * var(--stack-w))) !important;
+  }
+}

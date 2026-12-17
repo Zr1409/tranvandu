@@ -4,7 +4,7 @@ import { clamp, smoothstep } from '../lib/scroll.js';
 /**
  * Scroll-driven hero animation.
  * The hero is a tall "track"; while it scrolls past, the PORTFOLIO poster fades out,
- * the retro computer zooms and spreads its layers (--explode), and the skill labels appear one by one.
+ * the ring stack zooms and spreads its layers (--explode), and the skill labels appear one by one.
  */
 export default function useHeroScroll(ref, deps = []) {
   useEffect(() => {
@@ -35,6 +35,7 @@ export default function useHeroScroll(ref, deps = []) {
       const right = Math.max(...rects.map((r) => r.right)) - box.left;
       if (bottom - top < 10) return;
       const narrow = window.innerWidth <= 780;
+      const byTop = layers.length === rects.length ? [...rects].sort((a, b) => a.top - b.top) : [];
       const gutter = narrow ? 24 : Math.max(120, box.width * 0.1);
       const startX = narrow ? 24 : right + Math.max(24, box.width * 0.035);
       layers.forEach((label, i) => {
@@ -42,9 +43,13 @@ export default function useHeroScroll(ref, deps = []) {
         label.style.setProperty('--w', `${width.toFixed(1)}px`);
         const x = narrow ? startX + (i % 2) * (width + 16) : startX;
         const half = label.offsetHeight / 2;
+        // Wide screens: each label sits level with the middle of its own layer (top layer first).
+        const own = byTop[i];
         const y = narrow
           ? Math.min(bottom + 24, box.height - 116) + Math.floor(i / 2) * 52 + half
-          : top + half + (i / Math.max(1, layers.length - 1)) * (bottom - top - label.offsetHeight);
+          : own
+            ? clamp((own.top + own.bottom) / 2 - box.top, half + 8, box.height - half - 8)
+            : top + half + (i / Math.max(1, layers.length - 1)) * (bottom - top - label.offsetHeight);
         label.style.setProperty('--x', `${x.toFixed(1)}px`);
         label.style.setProperty('--y', `${y.toFixed(1)}px`);
       });
