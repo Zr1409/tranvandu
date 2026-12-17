@@ -191,7 +191,7 @@ export default function SectionDial() {
                     } else goToSection(item.id);
                   }}
                 >
-                  <span>0{index + 1}</span>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
                   <strong>{t(item.label)}</strong>
                 </button>
               );
