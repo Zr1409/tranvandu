@@ -23,8 +23,10 @@ export const aboutFacts = [
  * Each item: title, period, role (position or programme), a one-line scope (text) and optional bullet points.
  * Period, role, scope and points are each shown on their own line.
  */
+/** Education & experience: `kind` picks the group, `title` is the school or company, `role` the programme or position. */
 export const timeline = [
   {
+    kind: 'education',
     title: {
       vi: 'Đại học Sư phạm Kỹ thuật TP.HCM (HCMUTE)',
       en: 'Ho Chi Minh City University of Technology and Education (HCMUTE)',
@@ -37,6 +39,7 @@ export const timeline = [
     },
   },
   {
+    kind: 'education',
     title: {
       vi: 'Đại học Bách khoa TP.HCM (HCMUT)',
       en: 'Ho Chi Minh City University of Technology (HCMUT)',
@@ -49,10 +52,8 @@ export const timeline = [
     },
   },
   {
-    title: {
-      vi: 'Backend Developer (Thực tập & Fresher) — HCMUTE',
-      en: 'Backend Developer (Intern & Fresher) — HCMUTE',
-    },
+    kind: 'experience',
+    title: { vi: 'Trường ĐH Sư phạm Kỹ thuật TP.HCM', en: 'HCMUTE' },
     period: '06/2025 – 10/2025',
     role: { vi: 'Backend Developer (Thực tập & Fresher)', en: 'Backend Developer (Intern & Fresher)' },
     text: {
@@ -79,7 +80,8 @@ export const timeline = [
     ],
   },
   {
-    title: { vi: 'Thực tập sinh Fullstack — SCS Company', en: 'Fullstack Developer Intern — SCS Company' },
+    kind: 'experience',
+    title: 'SCS Company',
     period: '10/2024 – 02/2025',
     role: { vi: 'Fullstack Developer (Thực tập)', en: 'Fullstack Developer (Internship)' },
     text: {
