@@ -1,7 +1,7 @@
 /**
  * All projects in one place.
  *  - logo.js       Logo & brand identity work (8)
- *  - fullstack.js  Full-stack web apps: DuLand, TalentHub, BookNest
+ *  - fullstack.js  Full-stack web apps: DuLand, WorkNest, BookNest
  *  - uxui.js       UX/UI design work (7)
  *  - tools.js      Tools (listed on the Tools Hub page)
  * Text fields are bilingual: { vi, en }.

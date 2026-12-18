@@ -387,10 +387,10 @@ export const faq = [
     question: { vi: 'Có thể xem các sản phẩm bạn đã làm ở đâu?', en: 'Where can I see your work?' },
     answer: {
       vi: [
-        'Các dự án DuLand, TalentHub và BookNest nằm ngay trên trang chủ, kèm link GitHub; các công cụ nằm ở trang Thư viện Tool (/tools). <a href="#projects">Xem dự án</a>.',
+        'Các dự án DuLand, WorkNest và BookNest nằm ngay trên trang chủ, kèm link GitHub; các công cụ nằm ở trang Thư viện Tool (/tools). <a href="#projects">Xem dự án</a>.',
       ],
       en: [
-        'DuLand, TalentHub and BookNest are on the home page with GitHub links; the tools live in the Tools Hub. <a href="#projects">Browse selected projects</a>.',
+        'DuLand, WorkNest and BookNest are on the home page with GitHub links; the tools live in the Tools Hub. <a href="#projects">Browse selected projects</a>.',
       ],
     },
   },
